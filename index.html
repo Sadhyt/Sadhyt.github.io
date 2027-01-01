@@ -182,7 +182,7 @@ body:has(.menu) #musicBtn { display: inline-flex; }
   </svg>
   <div class="box">
     <h3>浏览器全屏玩</h3>
-    <ol>
+    <ol id="fstips">
       <li>点右上角的 <b>⋯</b> 菜单</li>
       <li>选「在浏览器中打开」或「在 Safari 中打开」</li>
       <li>跳到浏览器后，点任意关卡就会自动全屏</li>
@@ -197,6 +197,8 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 (function () {
   var isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
   var isWx = /MicroMessenger/i.test(navigator.userAgent || '');
+  var canFull = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  var autoHelpShown = false;
 
   // 微信内置浏览器：尝试隐藏底部导航栏
   function hideWxBar() {
@@ -251,7 +253,13 @@ body:has(.menu) #musicBtn { display: inline-flex; }
     while (t && t.nodeType === 1) {
       if (t.classList && t.classList.contains('lv')) {
         hideWxBar();
-        if (!t.disabled) enterFull();
+        if (!t.disabled) {
+          enterFull();
+          if (!canFull && !autoHelpShown) {
+            autoHelpShown = true;
+            setTimeout(showHelp, 80);
+          }
+        }
         break;
       }
       t = t.parentNode;
@@ -261,7 +269,23 @@ body:has(.menu) #musicBtn { display: inline-flex; }
   // 右上角「浏览器全屏玩」按钮
   var help = document.getElementById('fshelp');
   var fsbtn = document.getElementById('fsbtn');
+  function fillTips() {
+    var tip = document.getElementById('fstips');
+    if (!tip) return;
+    if (!canFull) {
+      if (isWx) {
+        tip.innerHTML = '<li>点右上角 <b>⋯</b> → 「在浏览器中打开」</li><li>在手机浏览器里点 <b>分享</b> 按钮</li><li>选「<b>添加到主屏幕</b>」，从主屏幕打开就是全屏</li>';
+      } else {
+        tip.innerHTML = '<li>手机浏览器不支持网页全屏</li><li>点浏览器的 <b>分享</b> 按钮 → 「<b>添加到主屏幕</b>」</li><li>从主屏幕图标打开游戏，就是全屏</li>';
+      }
+    } else if (isWx) {
+      tip.innerHTML = '<li>点右上角的 <b>⋯</b> 菜单</li><li>选「在浏览器中打开」或「在 Safari 中打开」</li><li>跳到浏览器后，点任意关卡就会自动全屏</li>';
+    } else {
+      tip.innerHTML = '<li>点任意关卡就会自动全屏</li>';
+    }
+  }
   function showHelp() {
+    fillTips();
     help.hidden = false;
     fsbtn.style.visibility = 'hidden';
   }
