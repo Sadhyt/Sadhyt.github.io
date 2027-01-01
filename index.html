@@ -143,7 +143,8 @@ body:has(.menu) #musicBtn { display: inline-flex; }
   // 背景音乐：The Party Troll (D1ofAquavibe)，循环播放
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   var MUSIC_VOL = 0.32;
-  window.__musicMuted = false;
+  window.__musicMuted = true;
+  try { window.__musicMuted = localStorage.getItem('ball3d.music') !== '1'; } catch (e) {}
   try {
     if (!window.__partyMusic) {
       var audio = new Audio('https://sqdd.myapp.com/myapp/qqteam/QIM/QIM-Music20s/ThePartyTroll.mp3');
@@ -172,10 +173,12 @@ body:has(.menu) #musicBtn { display: inline-flex; }
           if (!a) return;
           if (window.__musicMuted) {
             window.__musicMuted = false;
+            try { localStorage.setItem('ball3d.music', '1'); } catch (e) {}
             try { var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
             t.textContent = '🔊 音乐';
           } else {
             window.__musicMuted = true;
+            try { localStorage.setItem('ball3d.music', '0'); } catch (e) {}
             a.pause();
             t.textContent = '🔇 静音';
           }
@@ -183,6 +186,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
         }
         t = t.parentNode;
       }
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+      var b = document.getElementById('musicBtn');
+      if (b) b.textContent = window.__musicMuted ? '🔇 静音' : '🔊 音乐';
     });
   } catch (e) {}
   // 整体音效放大 2.2 倍（上限 0.85）
@@ -210,7 +217,7 @@ body:has(.menu) #musicBtn { display: inline-flex; }
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
-      <li><b>音乐与音效</b>：新增背景音乐 The Party Troll；全部音效音量放大 2.2 倍；新增 🔊 音乐开关（静音后点屏幕不会自动恢复）。</li>
+      <li><b>音乐与音效</b>：新增背景音乐 The Party Troll；全部音效音量放大 2.2 倍；新增 🔊 音乐开关（默认关闭，点击开启）。</li>
       <li><b>迷宫关更强</b>：第 9–12 关基础敌人 5 / 7 / 9 / 13 只，增援 2 / 3 / 4 / 6 只。</li>
       <li><b>手机适配</b>：方向箭头固定在手机屏幕下方；横屏结算界面可滚动、自动紧凑显示。</li>
       <li><b>全屏</b>：手机浏览器不支持网页全屏时，会提示用「添加到主屏幕」全屏玩。</li>
