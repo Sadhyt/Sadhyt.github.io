@@ -216,14 +216,14 @@ body:has(.menu) #ver { display: block; }
       wasPlay = false;
       if (fsEl()) exitFull();
     }
-    }, 400);
+  }, 400);
 })();
 </script>
 <script type="module">
 import React from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';
-const VER = 'HYT5.0';
-const parts = await Promise.all(['r1a.txt','r1b.txt','r2a.txt','r2b.txt','p3.txt','tp4_1.txt','tp4_2.txt','za1.txt','za2.txt','za3.txt','za4.txt','tp5_1.txt','tp5_2.txt','zb1.txt','zb2.txt','zb3.txt','zb4.txt','tp6_1.txt','tp6_2.txt','tp6_3.txt','tp7_1.txt','tp7_2.txt','tp7_3.txt','tp8_1.txt','tp8_2.txt','tp8_3.txt','tp9_1.txt','tp9_2.txt','tp9_3.txt','tp10_1.txt','tp10_2.txt','tp10_3.txt','tp11_1.txt','tp11_2.txt','tp11_3.txt','tp12_1.txt','tp12_2.txt','tp12_3.txt'].map(f => fetch('./' + f + '?' + VER).then(r => r.text())));
+const VER = 'hyt51';
+const parts = await Promise.all(['u1.txt','u2.txt','u3.txt','u4.txt','u5.txt','u6.txt','u7.txt','u8.txt','u9.txt','u10.txt','u11.txt','u12.txt','u13.txt','u14.txt','u15.txt','u16.txt','u17.txt','u18.txt','u19.txt','u20.txt','u21.txt','u22.txt','u23.txt','u24.txt','u25.txt','u26.txt','u27.txt','u28.txt','u29.txt','u30.txt','u31.txt','u32.txt','u33.txt','u34.txt','u35.txt'].map(f => fetch('./' + f + '?' + VER).then(r => r.text())));
 const b64 = parts.join('');
 const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const text = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
