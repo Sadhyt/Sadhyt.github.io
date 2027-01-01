@@ -103,6 +103,7 @@ body:has(.menu) #musicBtn { display: inline-flex; }
   .btn { min-height: 42px !important; font-size: 15px !important; border-radius: 12px !important; }
   .btn.ghost { font-size: 14px !important; }
 }
+
 #notice {
   position: fixed; inset: 0; z-index: 200; background: rgba(4, 8, 16, 0.86);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
@@ -410,6 +411,8 @@ try {
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12 }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
     .replace('"HYT.v5.0"', '"HYT.v5.1"')
+    .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const stars = lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
+    .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
     .replace("      // orbs\n      for (let i = 0; i < arena.orbs.length; i++) {", "      if (arena.maze) {\n        let __n16 = 0, __n8 = 0;\n        for (const __e of arena.enemies) {\n          const __d = Math.hypot(player.x - __e.x, player.z - __e.z);\n          if (__d < 16) __n16++;\n          if (__d < 8) __n8++;\n        }\n        let __rt = 0, __st = 0;\n        if (__n16 > 0) {\n          __rt = 0.16 + Math.min(0.16, (__n16 - 1) * 0.03);\n          __st = 0.012 + Math.min(0.035, (__n16 - 1) * 0.006);\n        }\n        if (__n8 > 0) {\n          __rt = 0.36 + Math.min(0.22, (__n8 - 1) * 0.05);\n          __st += 0.016 + Math.min(0.04, (__n8 - 1) * 0.008);\n        }\n        __dv += (__rt - __dv) * Math.min(1, dt * 6);\n        __dk += (__st - __dk) * Math.min(1, dt * 8);\n      } else {\n        __dv += (0 - __dv) * Math.min(1, dt * 6);\n        __dk += (0 - __dk) * Math.min(1, dt * 8);\n      }\n      if (__vig) __vig.style.opacity = (__dv * (0.88 + 0.12 * Math.sin(elapsed * 9))).toFixed(3);\n      // orbs\n      for (let i = 0; i < arena.orbs.length; i++) {")
     .replace("      if (shake > 0) {", "      if (__dk > 0.0005) {\n        camera.position.x += Math.sin(elapsed * 62) * __dk;\n        camera.position.y += Math.cos(elapsed * 53) * __dk * 0.8;\n      }\n      if (shake > 0) {")
