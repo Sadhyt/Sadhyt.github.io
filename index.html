@@ -75,6 +75,16 @@ body:has(.menu) .menu { padding-top: 58px; }
   letter-spacing: 1px; pointer-events: none; user-select: none;
 }
 body:has(.menu) #ver { display: block; }
+#musicBtn {
+  display: none; position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 112px; z-index: 20;
+  align-items: center; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(18, 30, 52, 0.85); color: #FFD60A;
+  font-family: -apple-system, system-ui, sans-serif; font-size: 13px; font-weight: 700;
+  letter-spacing: 1px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#musicBtn:active { transform: scale(0.96); }
+body:has(.menu) #musicBtn { display: inline-flex; }
 </style>
 </head>
 <body>
@@ -82,22 +92,40 @@ body:has(.menu) #ver { display: block; }
 <script>
 (function () {
   // 背景音乐：The Party Troll (D1ofAquavibe)，循环播放
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  var MUSIC_VOL = 0.32;
   try {
     if (!window.__partyMusic) {
       var audio = new Audio('https://sqdd.myapp.com/myapp/qqteam/QIM/QIM-Music20s/ThePartyTroll.mp3');
       audio.loop = true;
       audio.preload = 'auto';
-      audio.volume = 0.55;
+      audio.volume = MUSIC_VOL;
       window.__partyMusic = audio;
     }
     var kick = function () {
       var a = window.__partyMusic;
       if (!a) return;
+      a.volume = MUSIC_VOL;
       try { if (a.paused) { var p = a.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {}
     };
     window.addEventListener('pointerdown', kick);
     window.addEventListener('touchstart', kick, { passive: true });
+    window.addEventListener('click', kick);
     window.addEventListener('keydown', kick);
+    var btn = document.getElementById('musicBtn');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        var a = window.__partyMusic;
+        if (!a) return;
+        if (a.paused) {
+          try { var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+          btn.textContent = '🔊 音乐';
+        } else {
+          a.pause();
+          btn.textContent = '🔇 静音';
+        }
+      });
+    }
   } catch (e) {}
   // 整体音效放大 2.2 倍（上限 0.85）
   try {
@@ -118,6 +146,7 @@ body:has(.menu) #ver { display: block; }
 </script>
 <div id="wm">抖音号：HYT3</div>
 <div id="ver">HYT.v5.0</div>
+<button id="musicBtn" type="button">🔊 音乐</button>
 <button id="fsbtn" type="button"><span class="arw">↗</span>浏览器全屏玩</button>
 <div id="fshelp" hidden>
   <svg class="bigarrow" viewBox="0 0 110 110" aria-hidden="true">
