@@ -86,6 +86,7 @@ body:has(.menu) #ver { display: block; }
 #musicBtn:active { transform: scale(0.96); }
 body:has(.menu) #musicBtn { display: inline-flex; }
 .compass { bottom: calc(min(178px, 30dvh) + env(safe-area-inset-bottom)) !important; }
+@media (max-width: 480px), (max-height: 520px) { .compass { bottom: calc(28px + env(safe-area-inset-bottom)) !important; } }
 </style>
 </head>
 <body>
