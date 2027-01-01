@@ -67,11 +67,21 @@ body:has(.menu) .menu { padding-top: 58px; }
 }
 #fscopy { background: #FFD60A; color: #172238; }
 #fsclose { background: #24344f; color: #dbe6f8; }
+
+#ver {
+  position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 12px; z-index: 20;
+  display: none; padding: 5px 10px; border-radius: 999px;
+  background: rgba(18, 30, 52, 0.75); color: rgba(255, 255, 255, 0.6);
+  font-family: -apple-system, system-ui, sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: 1px; pointer-events: none; user-select: none;
+}
+body:has(.menu) #ver { display: block; }
 </style>
 </head>
 <body>
 <div id="root"></div>
 <div id="wm">抖音号：HYT3</div>
+<div id="ver">v9</div>
 <button id="fsbtn" type="button"><span class="arw">↗</span>浏览器全屏玩</button>
 <div id="fshelp" hidden>
   <svg class="bigarrow" viewBox="0 0 110 110" aria-hidden="true">
@@ -213,8 +223,8 @@ body:has(.menu) .menu { padding-top: 58px; }
 <script type="module">
 import React from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';
-const VER = 'v8';
-const parts = await Promise.all(['p1.txt','q1.txt','q2.txt','p2b.txt','p3.txt','p4.txt','p5.txt','p6.txt','p7.txt','p8.txt','p9.txt','p10.txt','p11A.txt','p11B.txt','p11C.txt','p12.txt'].map(f => fetch('./' + f + '?' + VER).then(r => r.text())));
+const VER = 'v9';
+const parts = await Promise.all(['r1a.txt','r1b.txt','r2a.txt','r2b.txt','p3.txt','p4.txt','p5.txt','p6.txt','p7.txt','p8.txt','p9.txt','p10.txt','p11A.txt','p11B.txt','p11C.txt','p12.txt'].map(f => fetch('./' + f + '?' + VER).then(r => r.text())));
 const b64 = parts.join('');
 const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const text = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
