@@ -79,6 +79,43 @@ body:has(.menu) #ver { display: block; }
 </head>
 <body>
 <div id="root"></div>
+<script>
+(function () {
+  // 背景音乐：The Party Troll (D1ofAquavibe)，循环播放
+  try {
+    if (!window.__partyMusic) {
+      var audio = new Audio('https://sqdd.myapp.com/myapp/qqteam/QIM/QIM-Music20s/ThePartyTroll.mp3');
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = 0.55;
+      window.__partyMusic = audio;
+    }
+    var kick = function () {
+      var a = window.__partyMusic;
+      if (!a) return;
+      try { if (a.paused) { var p = a.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {}
+    };
+    window.addEventListener('pointerdown', kick);
+    window.addEventListener('touchstart', kick, { passive: true });
+    window.addEventListener('keydown', kick);
+  } catch (e) {}
+  // 整体音效放大 2.2 倍（上限 0.85）
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC && AC.prototype && !AC.prototype.__loudPatch) {
+      var orig = AC.prototype.createGain;
+      AC.prototype.createGain = function () {
+        var g = orig.call(this);
+        var gp = g.gain;
+        var origSet = gp.setValueAtTime.bind(gp);
+        gp.setValueAtTime = function (v, t) { return origSet(Math.min(0.85, v * 2.2), t); };
+        return g;
+      };
+      AC.prototype.__loudPatch = true;
+    }
+  } catch (e) {}
+})();
+</script>
 <div id="wm">抖音号：HYT3</div>
 <div id="ver">HYT.v5.0</div>
 <button id="fsbtn" type="button"><span class="arw">↗</span>浏览器全屏玩</button>
@@ -222,7 +259,7 @@ body:has(.menu) #ver { display: block; }
 <script type="module">
 import React from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';
-const VER = 'hyt51';
+const VER = 'hyt50';
 const parts = await Promise.all(['u1.txt','u2.txt','u3.txt','u4.txt','u5.txt','u6.txt','u7.txt','u8.txt','u9.txt','u10.txt','u11.txt','u12.txt','u13.txt','u14.txt','u15.txt','u16.txt','u17.txt','u18.txt','u19.txt','u20.txt','u21.txt','u22.txt','u23.txt','u24.txt','u25.txt','u26.txt','u27.txt','u28.txt','u29.txt','u30.txt','u31.txt','u32.txt','u33.txt','u34.txt','u35.txt'].map(f => fetch('./' + f + '?' + VER).then(r => r.text())));
 const b64 = parts.join('');
 const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
