@@ -1,1 +1,26 @@
--
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>圆滚滚夺宝</title>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import React from 'https://esm.sh/react@18.3.1';
+import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';
+const parts = await Promise.all(['c1.txt','c2.txt','c3.txt'].map(f => fetch('./' + f).then(r => r.text())));
+const b64 = parts.join('');
+const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+const text = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const payload = JSON.parse(text);
+const st = document.createElement('style');
+st.textContent = payload.css;
+document.head.appendChild(st);
+const url = URL.createObjectURL(new Blob([payload.js], { type: 'text/javascript' }));
+const mod = await import(url);
+createRoot(document.getElementById('root')).render(React.createElement(mod.default));
+</script>
+</body>
+</html>
