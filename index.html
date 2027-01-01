@@ -87,6 +87,22 @@ body:has(.menu) #ver { display: block; }
 body:has(.menu) #musicBtn { display: inline-flex; }
 .compass { bottom: calc(min(178px, 30dvh) + env(safe-area-inset-bottom)) !important; }
 @media (max-width: 480px), (max-height: 520px) { .compass { bottom: calc(28px + env(safe-area-inset-bottom)) !important; } }
+.modal-bg { overflow-y: auto !important; align-items: flex-start !important; -webkit-overflow-scrolling: touch; }
+.modal { margin: auto !important; }
+@media (max-height: 520px) {
+  .modal-bg { padding: 10px !important; }
+  .modal { padding: 12px 16px !important; gap: 5px !important; max-width: 360px !important; border-radius: 18px !important; }
+  .rank { font-size: 52px !important; }
+  .stars { font-size: 20px !important; }
+  .res-time { font-size: 13px !important; }
+  .newrec, .allclear { font-size: 13px !important; }
+  .dead-ico { font-size: 40px !important; }
+  .ov-title { font-size: 20px !important; }
+  .ov-why { font-size: 13px !important; }
+  .m-actions { margin-top: 6px !important; gap: 8px !important; }
+  .btn { min-height: 42px !important; font-size: 15px !important; border-radius: 12px !important; }
+  .btn.ghost { font-size: 14px !important; }
+}
 </style>
 </head>
 <body>
