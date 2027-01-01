@@ -224,7 +224,7 @@ body:has(.menu) #ver { display: block; }
 import React from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';
 const VER = 'v9';
-const parts = await Promise.all(['r1a.txt','r1b.txt','r2a.txt','r2b.txt','p3.txt','p4.txt','p5.txt','p6.txt','p7.txt','p8.txt','p9.txt','p10.txt','p11A.txt','p11B.txt','p11C.txt','p12.txt'].map(f => fetch('./' + f + '?' + VER).then(r => r.text())));
+const parts = await Promise.all(['r1a.txt','r1b.txt','r2a.txt','r2b.txt','p3.txt','tp4_1.txt','tp4_2.txt','tp4_3.txt','tp5_1.txt','tp5_2.txt','tp5_3.txt','tp6_1.txt','tp6_2.txt','tp6_3.txt','tp7_1.txt','tp7_2.txt','tp7_3.txt','tp8_1.txt','tp8_2.txt','tp8_3.txt','tp9_1.txt','tp9_2.txt','tp9_3.txt','tp10_1.txt','tp10_2.txt','tp10_3.txt','tp11_1.txt','tp11_2.txt','tp11_3.txt','tp12_1.txt','tp12_2.txt','tp12_3.txt'].map(f => fetch('./' + f + '?' + VER).then(r => r.text())));
 const b64 = parts.join('');
 const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const text = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
