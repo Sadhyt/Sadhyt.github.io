@@ -114,23 +114,27 @@ body:has(.menu) #musicBtn { display: inline-flex; }
     window.addEventListener('touchstart', kick, { passive: true });
     window.addEventListener('click', kick);
     window.addEventListener('keydown', kick);
-    var btn = document.getElementById('musicBtn');
-    if (btn) {
-      btn.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        var a = window.__partyMusic;
-        if (!a) return;
-        if (window.__musicMuted) {
-          window.__musicMuted = false;
-          try { var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
-          btn.textContent = '🔊 音乐';
-        } else {
-          window.__musicMuted = true;
-          a.pause();
-          btn.textContent = '🔇 静音';
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      while (t && t.nodeType === 1) {
+        if (t.id === 'musicBtn') {
+          ev.stopPropagation();
+          var a = window.__partyMusic;
+          if (!a) return;
+          if (window.__musicMuted) {
+            window.__musicMuted = false;
+            try { var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+            t.textContent = '🔊 音乐';
+          } else {
+            window.__musicMuted = true;
+            a.pause();
+            t.textContent = '🔇 静音';
+          }
+          return;
         }
-      });
-    }
+        t = t.parentNode;
+      }
+    });
   } catch (e) {}
   // 整体音效放大 2.2 倍（上限 0.85）
   try {
