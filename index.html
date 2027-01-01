@@ -221,6 +221,7 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       <li><b>音乐与音效</b>：新增背景音乐 The Party Troll；全部音效音量放大 2.2 倍；新增 🔊 音乐开关（默认关闭，点击开启）。</li>
       <li><b>迷宫关更强</b>：第 9–12 关基础敌人 5 / 7 / 9 / 13 只，增援 2 / 3 / 4 / 6 只。</li>
       <li><b>迷宫关警戒</b>：16 格内有红球屏幕边缘泛红并轻微抖动；8 格内泛红更重；周围红球越多抖得越明显。</li>
+      <li><b>新道具</b>：🔍 透视金币 —— 拾取后 11 秒内可以直接看到全部金币的位置。</li>
       <li><b>手机适配</b>：方向箭头固定在手机屏幕下方；横屏结算界面可滚动、自动紧凑显示。</li>
       <li><b>全屏</b>：手机浏览器不支持网页全屏时，会提示用「添加到主屏幕」全屏玩。</li>
       <li><b>版本号</b>：升级为 HYT.v5.1。</li>
@@ -411,7 +412,23 @@ try {
     .replace('"HYT.v5.0"', '"HYT.v5.1"')
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
     .replace("      // orbs\n      for (let i = 0; i < arena.orbs.length; i++) {", "      if (arena.maze) {\n        let __n16 = 0, __n8 = 0;\n        for (const __e of arena.enemies) {\n          const __d = Math.hypot(player.x - __e.x, player.z - __e.z);\n          if (__d < 16) __n16++;\n          if (__d < 8) __n8++;\n        }\n        let __rt = 0, __st = 0;\n        if (__n16 > 0) {\n          __rt = 0.16 + Math.min(0.16, (__n16 - 1) * 0.03);\n          __st = 0.012 + Math.min(0.035, (__n16 - 1) * 0.006);\n        }\n        if (__n8 > 0) {\n          __rt = 0.36 + Math.min(0.22, (__n8 - 1) * 0.05);\n          __st += 0.016 + Math.min(0.04, (__n8 - 1) * 0.008);\n        }\n        __dv += (__rt - __dv) * Math.min(1, dt * 6);\n        __dk += (__st - __dk) * Math.min(1, dt * 8);\n      } else {\n        __dv += (0 - __dv) * Math.min(1, dt * 6);\n        __dk += (0 - __dk) * Math.min(1, dt * 8);\n      }\n      if (__vig) __vig.style.opacity = (__dv * (0.88 + 0.12 * Math.sin(elapsed * 9))).toFixed(3);\n      // orbs\n      for (let i = 0; i < arena.orbs.length; i++) {")
-    .replace("      if (shake > 0) {", "      if (__dk > 0.0005) {\n        camera.position.x += Math.sin(elapsed * 62) * __dk;\n        camera.position.y += Math.cos(elapsed * 53) * __dk * 0.8;\n      }\n      if (shake > 0) {");
+    .replace("      if (shake > 0) {", "      if (__dk > 0.0005) {\n        camera.position.x += Math.sin(elapsed * 62) * __dk;\n        camera.position.y += Math.cos(elapsed * 53) * __dk * 0.8;\n      }\n      if (shake > 0) {")
+    .split("['heart', 'shield', 'magnet', 'speed', 'vision', 'superjump', 'shield', 'magnet', 'speed', 'vision', 'superjump']").join("['heart', 'shield', 'magnet', 'speed', 'vision', 'coinvision', 'superjump', 'shield', 'magnet', 'speed', 'vision', 'superjump']")
+    .replace("superjump: new THREE.ConeGeometry(0.34, 0.56, 14),\n    };", "superjump: new THREE.ConeGeometry(0.34, 0.56, 14),\n      coinvision: new THREE.TorusGeometry(0.3, 0.09, 10, 18),\n    };")
+    .replace("superjump: new THREE.MeshLambertMaterial({ color: 0xff7a2f, emissive: 0x552200 }),\n    };", "superjump: new THREE.MeshLambertMaterial({ color: 0xff7a2f, emissive: 0x552200 }),\n      coinvision: new THREE.MeshLambertMaterial({ color: 0x7dffe0, emissive: 0x0a5548 }),\n    };")
+    .replace("const matCoin = new THREE.MeshLambertMaterial({ color: 0xffd60a, emissive: 0x6b4e00 });", "const matCoin = new THREE.MeshLambertMaterial({ color: 0xffd60a, emissive: 0x6b4e00 });\n    const matCoinXray = new THREE.MeshBasicMaterial({ color: 0xffe45c, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false });")
+    .replace("      o.mesh = m;\n      o.taken = false;\n      scene.add(m);\n    }", "      o.mesh = m;\n      o.taken = false;\n      const mk = new THREE.Mesh(orbGeo, matCoinXray);\n      mk.scale.set(1.5, 1.5, 1.5);\n      mk.position.set(o.x, 0.9, o.z);\n      mk.renderOrder = 999;\n      mk.visible = false;\n      o.marker = mk;\n      scene.add(m, mk);\n    }")
+    .replace("let visionT = 0;", "let visionT = 0;\n    let coinVisionT = 0;")
+    .replace("if (visionT > 0) visionT = Math.max(0, visionT - dt);", "if (visionT > 0) visionT = Math.max(0, visionT - dt);\n      if (coinVisionT > 0) coinVisionT = Math.max(0, coinVisionT - dt);")
+    .replace("} else if (it.type === 'vision') visionT = 5;", "} else if (it.type === 'vision') visionT = 5;\n          else if (it.type === 'coinvision') coinVisionT = 11;")
+    .replace("it.type === 'vision' ? 1040 : it.type === 'superjump' ? 1180 : 950", "it.type === 'vision' ? 1040 : it.type === 'coinvision' ? 1120 : it.type === 'superjump' ? 1180 : 950")
+    .replace("o.mesh.rotation.y += dt * 2;\n        }\n        if (Math.hypot(player.x - o.x", "o.mesh.rotation.y += dt * 2;\n        }\n        if (o.marker) {\n          o.marker.visible = coinVisionT > 0;\n          if (coinVisionT > 0) {\n            const msc = 1.5 + Math.sin(elapsed * 8 + i) * 0.15;\n            o.marker.scale.set(msc, msc, msc);\n            o.marker.position.set(o.x, 0.95 + Math.sin(elapsed * 3 + i) * 0.16, o.z);\n          }\n        }\n        if (Math.hypot(player.x - o.x")
+    .replace("          o.taken = true;\n          if (o.mesh) o.mesh.visible = false;", "          o.taken = true;\n          if (o.mesh) o.mesh.visible = false;\n          if (o.marker) o.marker.visible = false;")
+    .replace("tp = ['shield', 'magnet', 'speed', 'vision', 'superjump'][Math.floor(Math.random() * 5)];", "tp = ['shield', 'magnet', 'speed', 'vision', 'coinvision', 'superjump'][Math.floor(Math.random() * 6)];")
+    .split("superJumpT: 0, arrow: 0 }").join("superJumpT: 0, coinVisionT: 0, arrow: 0 }")
+    .replace("          superJumpT,\n          arrow: arrowDeg,", "          superJumpT,\n          coinVisionT,\n          arrow: arrowDeg,")
+    .replace("hud.visionT > 0 && React.createElement('span', { className: \"buff\",}, \"👁️\", Math.ceil(hud.visionT))", "hud.visionT > 0 && React.createElement('span', { className: \"buff\",}, \"👁️\", Math.ceil(hud.visionT))\n            , hud.coinVisionT > 0 && React.createElement('span', { className: \"buff\",}, \"🔍\", Math.ceil(hud.coinVisionT))")
+    .replace("👁️透视红球 🦘超级跳", "👁️透视红球 🦘超级跳 🔍透视金币");
 } catch (e) {}
 const st = document.createElement('style');
 st.textContent = payload.css;
