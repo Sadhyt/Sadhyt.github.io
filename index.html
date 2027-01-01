@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>圆滚滚夺宝</title>
 <style>
 #wm {
@@ -18,6 +20,76 @@ body:has(.menu) #wm { display: block; }
 <body>
 <div id="root"></div>
 <div id="wm">抖音号：HYT3</div>
+<script>
+(function () {
+  var isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
+  // 微信内置浏览器：尝试隐藏底部导航栏
+  function hideWxBar() {
+    try {
+      if (window.WeixinJSBridge && window.WeixinJSBridge.call) window.WeixinJSBridge.call('hideToolbar');
+    } catch (e) {}
+  }
+  document.addEventListener('WeixinJSBridgeReady', hideWxBar, false);
+  window.addEventListener('load', function () {
+    hideWxBar();
+    setTimeout(hideWxBar, 400);
+    setTimeout(hideWxBar, 1200);
+    setTimeout(hideWxBar, 2500);
+  });
+  document.addEventListener('touchstart', hideWxBar, { passive: true });
+  document.addEventListener('visibilitychange', hideWxBar, false);
+
+  // 能支持全屏的浏览器（iPad Safari 等）：点关卡开始游戏时进入全屏，底部栏自动消失
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  var fsAt = 0;
+  function enterFull() {
+    if (!isTouch || fsEl()) return;
+    var el = document.documentElement;
+    var fn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!fn) return;
+    fsAt = Date.now();
+    try {
+      var p = fn.call(el);
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function exitFull() {
+    if (!fsEl()) return;
+    var fn = document.exitFullscreen || document.webkitExitFullscreen;
+    if (!fn) return;
+    try {
+      var p = fn.call(document);
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function onFs() {
+    fsAt = Date.now();
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60);
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 500);
+  }
+  document.addEventListener('fullscreenchange', onFs);
+  document.addEventListener('webkitfullscreenchange', onFs);
+
+  // 全屏必须在用户点击手势里同步触发
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    while (t && t.nodeType === 1) {
+      if (t.classList && t.classList.contains('lv')) {
+        hideWxBar();
+        if (!t.disabled) enterFull();
+        break;
+      }
+      t = t.parentNode;
+    }
+  }, true);
+
+  // 回到主页时退出全屏，方便返回聊天
+  setInterval(function () {
+    if (fsEl() && Date.now() - fsAt > 1500 && document.querySelector('.menu') && !document.querySelector('.play')) exitFull();
+  }, 500);
+})();
+</script>
 <script type="module">
 import React from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';
