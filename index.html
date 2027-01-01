@@ -303,10 +303,19 @@ const b64 = parts.join('');
 const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const text = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 const payload = JSON.parse(text);
+let js = payload.js;
+try {
+  js = js
+    .replace("{ name: '迷宫·入门', maze: 13, orbs: 16, enemies: 3, spdMin: 0.55, spdMax: 0.65 }", "{ name: '迷宫·入门', maze: 13, orbs: 16, enemies: 5, spdMin: 0.55, spdMax: 0.65, extras: 2 }")
+    .replace("{ name: '迷宫·深处', maze: 17, orbs: 20, enemies: 5, spdMin: 0.58, spdMax: 0.68 }", "{ name: '迷宫·深处', maze: 17, orbs: 20, enemies: 7, spdMin: 0.58, spdMax: 0.68, extras: 3 }")
+    .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
+    .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12 }")
+    .replace('arena.enemies.length < 16', 'arena.enemies.length < 32');
+} catch (e) {}
 const st = document.createElement('style');
 st.textContent = payload.css;
 document.head.appendChild(st);
-const url = URL.createObjectURL(new Blob([payload.js], { type: 'text/javascript' }));
+const url = URL.createObjectURL(new Blob([js], { type: 'text/javascript' }));
 const mod = await import(url);
 createRoot(document.getElementById('root')).render(React.createElement(mod.default));
 </script>
