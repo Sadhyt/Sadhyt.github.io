@@ -172,7 +172,7 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v5.0</div>
+<div id="ver">HYT.v5.1</div>
 <button id="musicBtn" type="button">🔊 音乐</button>
 <button id="fsbtn" type="button"><span class="arw">↗</span>浏览器全屏玩</button>
 <div id="fshelp" hidden>
@@ -328,7 +328,8 @@ try {
     .replace("{ name: '迷宫·深处', maze: 17, orbs: 20, enemies: 5, spdMin: 0.58, spdMax: 0.68 }", "{ name: '迷宫·深处', maze: 17, orbs: 20, enemies: 7, spdMin: 0.58, spdMax: 0.68, extras: 3 }")
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12 }")
-    .replace('arena.enemies.length < 16', 'arena.enemies.length < 32');
+    .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
+    .replace('"HYT.v5.0"', '"HYT.v5.1"');
 } catch (e) {}
 const st = document.createElement('style');
 st.textContent = payload.css;
