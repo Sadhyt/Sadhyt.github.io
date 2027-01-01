@@ -15,14 +15,86 @@
   white-space: nowrap; user-select: none; -webkit-user-select: none;
 }
 body:has(.menu) #wm { display: block; }
+
+#fsbtn {
+  display: none; position: fixed; z-index: 20;
+  top: calc(10px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
+  align-items: center; gap: 6px;
+  padding: 9px 15px; border-radius: 999px;
+  border: 1px solid rgba(255, 214, 10, 0.75);
+  background: rgba(18, 30, 52, 0.88);
+  color: #FFD60A; font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#fsbtn:active { transform: scale(0.96); }
+#fsbtn .arw { font-size: 17px; transform: translateY(-1px); }
+body:has(.menu) #fsbtn { display: inline-flex; }
+body:has(.menu) .menu { padding-top: 58px; }
+
+#fshelp {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(4, 8, 16, 0.82);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; font-family: -apple-system, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+#fshelp[hidden] { display: none; }
+#fshelp .bigarrow {
+  position: fixed; top: calc(6px + env(safe-area-inset-top)); right: calc(6px + env(safe-area-inset-right));
+  width: clamp(86px, 16vw, 130px); height: auto;
+  animation: fsbounce 1.05s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 10px rgba(255, 214, 10, 0.55));
+  pointer-events: none;
+}
+@keyframes fsbounce {
+  from { transform: translate(0, 0); }
+  to { transform: translate(7px, -7px); }
+}
+#fshelp .box {
+  max-width: 440px; width: 100%;
+  background: #16233a; border: 1px solid #2e405f; border-radius: 20px;
+  padding: 22px 20px; text-align: left; color: #eaf1ff;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+#fshelp h3 { margin: 0 0 14px; font-size: 20px; color: #FFD60A; text-align: center; letter-spacing: 1px; }
+#fshelp ol { margin: 0; padding-left: 22px; font-size: 16px; line-height: 1.9; }
+#fshelp b { color: #FFD60A; font-size: 18px; }
+#fshelp .btns { display: flex; gap: 10px; margin-top: 18px; }
+#fshelp button {
+  flex: 1; min-height: 46px; border-radius: 14px; border: none;
+  font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+#fscopy { background: #FFD60A; color: #172238; }
+#fsclose { background: #24344f; color: #dbe6f8; }
 </style>
 </head>
 <body>
 <div id="root"></div>
 <div id="wm">抖音号：HYT3</div>
+<button id="fsbtn" type="button"><span class="arw">↗</span>浏览器全屏玩</button>
+<div id="fshelp" hidden>
+  <svg class="bigarrow" viewBox="0 0 110 110" aria-hidden="true">
+    <path d="M14 96 C 34 68, 58 46, 86 30" fill="none" stroke="#FFD60A" stroke-width="8" stroke-linecap="round"/>
+    <path d="M63 19 L 92 24 L 88 54" fill="none" stroke="#FFD60A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="box">
+    <h3>浏览器全屏玩</h3>
+    <ol>
+      <li>点右上角的 <b>⋯</b> 菜单</li>
+      <li>选「在浏览器中打开」或「在 Safari 中打开」</li>
+      <li>跳到浏览器后，点任意关卡就会自动全屏</li>
+    </ol>
+    <div class="btns">
+      <button id="fscopy" type="button">复制链接</button>
+      <button id="fsclose" type="button">知道了</button>
+    </div>
+  </div>
+</div>
 <script>
 (function () {
   var isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  var isWx = /MicroMessenger/i.test(navigator.userAgent || '');
 
   // 微信内置浏览器：尝试隐藏底部导航栏
   function hideWxBar() {
@@ -40,11 +112,11 @@ body:has(.menu) #wm { display: block; }
   document.addEventListener('touchstart', hideWxBar, { passive: true });
   document.addEventListener('visibilitychange', hideWxBar, false);
 
-  // 能支持全屏的浏览器（iPad Safari 等）：点关卡开始游戏时进入全屏，底部栏自动消失
+  // 全屏：支持全屏的浏览器里，点关卡或右上角按钮就进入全屏，上下工具栏消失
   function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
   var fsAt = 0;
-  function enterFull() {
-    if (!isTouch || fsEl()) return;
+  function enterFull(force) {
+    if ((!isTouch && !force) || fsEl()) return;
     var el = document.documentElement;
     var fn = el.requestFullscreen || el.webkitRequestFullscreen;
     if (!fn) return;
@@ -71,7 +143,7 @@ body:has(.menu) #wm { display: block; }
   document.addEventListener('fullscreenchange', onFs);
   document.addEventListener('webkitfullscreenchange', onFs);
 
-  // 全屏必须在用户点击手势里同步触发
+  // 全屏必须在用户点击手势里同步触发；点关卡开始游戏时进入全屏
   document.addEventListener('click', function (ev) {
     var t = ev.target;
     while (t && t.nodeType === 1) {
@@ -84,10 +156,58 @@ body:has(.menu) #wm { display: block; }
     }
   }, true);
 
-  // 回到主页时退出全屏，方便返回聊天
+  // 右上角「浏览器全屏玩」按钮
+  var help = document.getElementById('fshelp');
+  var fsbtn = document.getElementById('fsbtn');
+  function showHelp() {
+    help.hidden = false;
+    fsbtn.style.visibility = 'hidden';
+  }
+  fsbtn.addEventListener('click', function () {
+    if (isWx) { showHelp(); return; }
+    enterFull(true);
+    setTimeout(function () {
+      if (!fsEl()) showHelp();
+    }, 300);
+  });
+  function hideHelp() {
+    help.hidden = true;
+    fsbtn.style.visibility = '';
+  }
+  document.getElementById('fsclose').addEventListener('click', hideHelp);
+  help.addEventListener('click', function (e) { if (e.target === help) hideHelp(); });
+  document.getElementById('fscopy').addEventListener('click', function () {
+    var btn = this;
+    function done() {
+      btn.textContent = '已复制 ✓';
+      setTimeout(function () { btn.textContent = '复制链接'; }, 1600);
+    }
+    var url = location.href;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      } catch (e) { btn.textContent = url; }
+    }
+  });
+
+  // 从游戏回到主页时退出全屏，方便返回聊天
+  var wasPlay = false;
   setInterval(function () {
-    if (fsEl() && Date.now() - fsAt > 1500 && document.querySelector('.menu') && !document.querySelector('.play')) exitFull();
-  }, 500);
+    var play = !!document.querySelector('.play');
+    if (play) { wasPlay = true; return; }
+    if (wasPlay && document.querySelector('.menu')) {
+      wasPlay = false;
+      if (fsEl()) exitFull();
+    }
+  }, 400);
 })();
 </script>
 <script type="module">
