@@ -94,6 +94,7 @@ body:has(.menu) #musicBtn { display: inline-flex; }
   // 背景音乐：The Party Troll (D1ofAquavibe)，循环播放
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   var MUSIC_VOL = 0.32;
+  window.__musicMuted = false;
   try {
     if (!window.__partyMusic) {
       var audio = new Audio('https://sqdd.myapp.com/myapp/qqteam/QIM/QIM-Music20s/ThePartyTroll.mp3');
@@ -103,6 +104,7 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       window.__partyMusic = audio;
     }
     var kick = function () {
+      if (window.__musicMuted) return;
       var a = window.__partyMusic;
       if (!a) return;
       a.volume = MUSIC_VOL;
@@ -114,13 +116,16 @@ body:has(.menu) #musicBtn { display: inline-flex; }
     window.addEventListener('keydown', kick);
     var btn = document.getElementById('musicBtn');
     if (btn) {
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
         var a = window.__partyMusic;
         if (!a) return;
-        if (a.paused) {
+        if (window.__musicMuted) {
+          window.__musicMuted = false;
           try { var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
           btn.textContent = '🔊 音乐';
         } else {
+          window.__musicMuted = true;
           a.pause();
           btn.textContent = '🔇 静音';
         }
