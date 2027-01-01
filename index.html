@@ -103,6 +103,37 @@ body:has(.menu) #musicBtn { display: inline-flex; }
   .btn { min-height: 42px !important; font-size: 15px !important; border-radius: 12px !important; }
   .btn.ghost { font-size: 14px !important; }
 }
+#notice {
+  position: fixed; inset: 0; z-index: 200; background: rgba(4, 8, 16, 0.86);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  font-family: -apple-system, system-ui, sans-serif;
+}
+#notice[hidden] { display: none; }
+#notice .ncard {
+  width: 100%; max-width: 420px; margin: auto;
+  background: #16233a; border: 1px solid #2e405f; border-radius: 20px;
+  padding: 20px 18px; color: #eaf1ff; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+#notice h2 { margin: 0 0 4px; font-size: 20px; letter-spacing: 1px; color: #FFD60A; text-align: center; }
+#notice .nver { margin: 0 0 12px; text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.5); letter-spacing: 1px; }
+#notice ul { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.75; }
+#notice li { margin-bottom: 6px; }
+#notice b { color: #FFD60A; }
+#notice button {
+  display: block; width: 100%; margin-top: 14px; min-height: 46px; border: 0; border-radius: 14px;
+  background: #FFD60A; color: #1c2a44; font-size: 16px; font-weight: 800; font-family: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+@media (max-height: 520px) {
+  #notice { padding: 8px; }
+  #notice .ncard { padding: 12px 16px; border-radius: 16px; }
+  #notice h2 { font-size: 16px; }
+  #notice ul { font-size: 12px; line-height: 1.6; }
+  #notice li { margin-bottom: 3px; }
+  #notice button { min-height: 38px; margin-top: 8px; font-size: 14px; }
+}
 </style>
 </head>
 <body>
@@ -173,6 +204,21 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 </script>
 <div id="wm">抖音号：HYT3</div>
 <div id="ver">HYT.v5.1</div>
+<div id="notice">
+  <div class="ncard">
+    <h2>HYT.v5.1 更新公告</h2>
+    <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
+    <ul>
+      <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
+      <li><b>音乐与音效</b>：新增背景音乐 The Party Troll；全部音效音量放大 2.2 倍；新增 🔊 音乐开关（静音后点屏幕不会自动恢复）。</li>
+      <li><b>迷宫关更强</b>：第 9–12 关基础敌人 5 / 7 / 9 / 13 只，增援 2 / 3 / 4 / 6 只。</li>
+      <li><b>手机适配</b>：方向箭头固定在手机屏幕下方；横屏结算界面可滚动、自动紧凑显示。</li>
+      <li><b>全屏</b>：手机浏览器不支持网页全屏时，会提示用「添加到主屏幕」全屏玩。</li>
+      <li><b>版本号</b>：升级为 HYT.v5.1。</li>
+    </ul>
+    <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
+  </div>
+</div>
 <button id="musicBtn" type="button">🔊 音乐</button>
 <button id="fsbtn" type="button"><span class="arw">↗</span>浏览器全屏玩</button>
 <div id="fshelp" hidden>
