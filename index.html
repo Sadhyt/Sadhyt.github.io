@@ -213,7 +213,7 @@ body:has(.menu) .menu { padding-top: 58px; }
 <script type="module">
 import React from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';
-const VER = 'v3';
+const VER = 'v4';
 const parts = await Promise.all(['c1.txt','c2.txt','c3.txt'].map(f => fetch('./' + f + '?' + VER).then(r => r.text())));
 const b64 = parts.join('');
 const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
