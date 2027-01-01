@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>圆滚滚夺宝</title>
 <style>
+html { background: #0f1724; }
+body { background: linear-gradient(180deg, #1c2a44 0%, #0f1724 100%) !important; }
+.app { background: transparent !important; }
 #wm {
-  display: none; position: fixed; top: 42%; left: 50%; pointer-events: none; z-index: 6;
+  display: none; position: fixed; top: 42%; left: 50%; pointer-events: none; z-index: -1;
   transform: translate(-50%, -50%) rotate(-14deg);
   font-family: -apple-system, system-ui, sans-serif; font-weight: 900; letter-spacing: 4px;
-  font-size: clamp(46px, 13vw, 82px); color: rgba(255, 255, 255, 0.24);
+  font-size: clamp(46px, 13vw, 82px); color: rgba(255, 255, 255, 0.22);
   white-space: nowrap; user-select: none; -webkit-user-select: none;
   text-shadow: 0 2px 12px rgba(0,0,0,0.35);
 }
