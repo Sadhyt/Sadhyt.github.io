@@ -67,7 +67,6 @@ body:has(.menu) .menu { padding-top: 58px; }
 }
 #fscopy { background: #FFD60A; color: #172238; }
 #fsclose { background: #24344f; color: #dbe6f8; }
-
 #ver {
   position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 12px; z-index: 20;
   display: none; padding: 5px 10px; border-radius: 999px;
@@ -223,8 +222,8 @@ body:has(.menu) #ver { display: block; }
 <script type="module">
 import React from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';
-const VER = 'v9';
-const parts = await Promise.all(['r1a.txt','r1b.txt','r2a.txt','r2b.txt','p3.txt','tp4_1.txt','tp4_2.txt','tp4_3.txt','tp5_1.txt','tp5_2.txt','tp5_3.txt','tp6_1.txt','tp6_2.txt','tp6_3.txt','tp7_1.txt','tp7_2.txt','tp7_3.txt','tp8_1.txt','tp8_2.txt','tp8_3.txt','tp9_1.txt','tp9_2.txt','tp9_3.txt','tp10_1.txt','tp10_2.txt','tp10_3.txt','tp11_1.txt','tp11_2.txt','tp11_3.txt','tp12_1.txt','tp12_2.txt','tp12_3.txt'].map(f => fetch('./' + f + '?' + VER).then(r => r.text())));
+const VER = 'v9b';
+const parts = await Promise.all(['r1a.txt','r1b.txt','r2a.txt','r2b.txt','p3.txt','tp4_1.txt','tp4_2.txt','za1.txt','za2.txt','za3.txt','za4.txt','tp5_1.txt','tp5_2.txt','zb1.txt','zb2.txt','zb3.txt','zb4.txt','tp6_1.txt','tp6_2.txt','tp6_3.txt','tp7_1.txt','tp7_2.txt','tp7_3.txt','tp8_1.txt','tp8_2.txt','tp8_3.txt','tp9_1.txt','tp9_2.txt','tp9_3.txt','tp10_1.txt','tp10_2.txt','tp10_3.txt','tp11_1.txt','tp11_2.txt','tp11_3.txt','tp12_1.txt','tp12_2.txt','tp12_3.txt'].map(f => fetch('./' + f + '?' + VER).then(r => r.text())));
 const b64 = parts.join('');
 const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const text = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
