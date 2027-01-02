@@ -137,9 +137,35 @@ body:has(.menu) #musicBtn { display: inline-flex; }
   #notice li { margin-bottom: 3px; }
   #notice button { min-height: 38px; margin-top: 8px; font-size: 14px; }
 }
+
+#fbbox { position: fixed; inset: 0; z-index: 210; background: rgba(4, 8, 16, 0.86); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; font-family: -apple-system, system-ui, sans-serif; }
+#fbbox[hidden] { display: none; }
+#fbbox .fbcard { width: 100%; max-width: 420px; margin: auto; background: #16233a; border: 1px solid #2e405f; border-radius: 20px; padding: 20px 18px; color: #eaf1ff; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); box-sizing: border-box; }
+#fbbox h2 { margin: 0 0 6px; font-size: 20px; color: #FFD60A; text-align: center; letter-spacing: 1px; }
+#fbbox .fbsub { margin: 0 0 12px; font-size: 13px; color: #9fb4d4; text-align: center; line-height: 1.5; }
+#fbText { width: 100%; min-height: 112px; resize: vertical; box-sizing: border-box; border-radius: 12px; border: 1px solid #2e405f; background: #0f1a2e; color: #eaf1ff; padding: 10px 12px; font-size: 15px; font-family: inherit; line-height: 1.5; }
+#fbText:focus { outline: none; border-color: #FFD60A; }
+#fbMsg { margin: 4px 0 0; font-size: 12px; color: #9fb4d4; min-height: 16px; line-height: 1.4; }
+.fbbtns { display: flex; gap: 8px; margin-top: 10px; }
+.fbbtns button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+#fbSend { background: #FFD60A; color: #1c2a44; }
+#fbCopy, #fbClose { background: #24344f; color: #dbe6f8; }
 </style>
 </head>
 <body>
+<div id="fbbox" hidden>
+  <div class="fbcard">
+    <h2>✉️ 意见箱</h2>
+    <p class="fbsub">写下你的建议或遇到的问题，会发送到 hyt_111126@163.com</p>
+    <textarea id="fbText" maxlength="800" placeholder="说说你的想法、哪里不好玩、遇到什么问题…"></textarea>
+    <p id="fbMsg">　</p>
+    <div class="fbbtns">
+      <button id="fbSend" type="button">发送</button>
+      <button id="fbCopy" type="button">复制内容</button>
+      <button id="fbClose" type="button">关闭</button>
+    </div>
+  </div>
+</div>
 <div id="root"></div>
 <script>
 (function () {
@@ -213,10 +239,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v5.2</div>
+<div id="ver">HYT.v5.3</div>
 <div id="notice">
   <div class="ncard">
-    <h2>HYT.v5.2 更新公告</h2>
+    <h2>HYT.v5.3 更新公告</h2>
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
@@ -228,7 +254,8 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       <li><b>最快通关</b>：关卡列表里每关旁边显示自己最短的通关秒数。</li>
       <li><b>手机适配</b>：方向箭头固定在手机屏幕下方；横屏结算界面可滚动、自动紧凑显示。</li>
       <li><b>全屏</b>：手机浏览器不支持网页全屏时，会提示用「添加到主屏幕」全屏玩。</li>
-      <li><b>版本号</b>：升级为 HYT.v5.2。</li>
+      <li><b>意见箱</b>：菜单里新增 ✉️ 意见箱，建议和问题会发送到 hyt_111126@163.com。</li>
+      <li><b>版本号</b>：升级为 HYT.v5.3。</li>
     </ul>
     <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
   </div>
@@ -396,6 +423,63 @@ body:has(.menu) #musicBtn { display: inline-flex; }
   }, 400);
 })();
 </script>
+<script>
+(function () {
+  var EMAIL = 'hyt_111126@163.com';
+  var box = document.getElementById('fbbox');
+  var ta = document.getElementById('fbText');
+  var msg = document.getElementById('fbMsg');
+  function setMsg(s) { if (msg) msg.textContent = s || '　'; }
+  function openFb() { box.hidden = false; setMsg(''); setTimeout(function () { try { ta.focus(); } catch (e) {} }, 60); }
+  function closeFb() { box.hidden = true; }
+  document.getElementById('fbClose').addEventListener('click', closeFb);
+  box.addEventListener('click', function (e) { if (e.target === box) closeFb(); });
+  document.getElementById('fbSend').addEventListener('click', function () {
+    var t = (ta.value || '').trim();
+    if (!t) { setMsg('先写点内容再发送吧'); return; }
+    setMsg('正在打开邮箱…如果没反应，点「复制内容」后发送到 ' + EMAIL);
+    try {
+      window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('圆滚滚夺宝 意见反馈') + '&body=' + encodeURIComponent(t);
+    } catch (e) {}
+  });
+  function fallbackCopy(t, done) {
+    try {
+      var tmp = document.createElement('textarea');
+      tmp.value = t; tmp.style.position = 'fixed'; tmp.style.opacity = '0';
+      document.body.appendChild(tmp); tmp.select();
+      document.execCommand('copy');
+      document.body.removeChild(tmp);
+    } catch (e) {}
+    done();
+  }
+  document.getElementById('fbCopy').addEventListener('click', function () {
+    var t = (ta.value || '').trim();
+    if (!t) { setMsg('先写点内容再复制吧'); return; }
+    var done = function () { setMsg('已复制，请粘贴发送到 ' + EMAIL); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(done, function () { fallbackCopy(t, done); });
+      } else { fallbackCopy(t, done); }
+    } catch (e) { fallbackCopy(t, done); }
+  });
+  function addBtn() {
+    if (document.getElementById('fbBtn')) return;
+    var tools = document.querySelector('.menu-tools');
+    if (!tools) return;
+    var b = document.createElement('button');
+    b.id = 'fbBtn';
+    b.className = 'mini-btn';
+    b.type = 'button';
+    b.textContent = '✉️ 意见箱';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openFb(); });
+    tools.appendChild(b);
+  }
+  addBtn();
+  try {
+    new MutationObserver(addBtn).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
+})();
+</script>
 <script type="module">
 import React from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1';
@@ -413,7 +497,7 @@ try {
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12 }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
-    .replace('"HYT.v5.0"', '"HYT.v5.2"')
+    .replace('"HYT.v5.0"', '"HYT.v5.3"')
     .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const ml = (LEVELS[levelIdx] && LEVELS[levelIdx].lives) || 3;\n    const stars = ml <= 2 ? (hits >= 3 ? 1 : lives >= ml ? 3 : 2) : lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
     .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
