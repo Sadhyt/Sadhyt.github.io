@@ -252,10 +252,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v7.8</div>
+<div id="ver">HYT.v7.9</div>
 <div id="notice">
   <div class="ncard">
-    <h2>HYT.v7.8 更新公告</h2>
+    <h2>HYT.v7.9 更新公告</h2>
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
@@ -279,7 +279,8 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       <li><b>恶魔难度</b>（第 12 关 迷宫·终极迷宫）：追踪范围从「最近 1 只红球 26 格」改成「最近 3 只红球都是 26 格」，其余红球仍是 11 格。</li>
       <li><b>主页调整</b>：两条提示的文字对调——上方小字是「🏆 全满星找作者领手册」，下方醒目金色提示是「📱 建议横屏游玩」。</li>
       <li><b>主页提示</b>：「🏆 全满星找作者领手册」提示调大了一点。</li>
-      <li><b>版本号</b>：升级为 HYT.v7.8。</li>
+      <li><b>修复</b>：修复网页版特殊关「金蛋大盗」和无尽模式从关卡列表消失的问题（上次给第 12 关加配置后，追加特殊关的匹配串没同步更新）。</li>
+      <li><b>版本号</b>：升级为 HYT.v7.9。</li>
     </ul>
     <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
   </div>
@@ -554,7 +555,7 @@ try {
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12, chase3: true }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
-    .replace('"HYT.v5.0"', '"HYT.v7.8"')
+    .replace('"HYT.v5.0"', '"HYT.v7.9"')
     .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const ml = (LEVELS[levelIdx] && LEVELS[levelIdx].lives) || 3;\n    const stars = ml <= 2 ? (hits >= 3 ? 1 : lives >= ml ? 3 : 2) : lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
     .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
@@ -579,7 +580,7 @@ try {
     .replace("b && b.time != null && React.createElement('span', { className: \"lv-time\",}, b.time.toFixed(1) + 's')", "b && b.time != null && React.createElement('span', { className: \"lv-time\",}, lv.endless ? '最长 ' + b.time.toFixed(1) + 's' : b.time.toFixed(1) + 's')")
     .replace("    const best = { ...save.best };\n    const prev = best[levelIdx];\n    const better = !prev || stars > prev.stars || (stars === prev.stars && time < prev.time);\n    if (better) best[levelIdx] = { time, stars };", "    const best = { ...save.best };\n    const prev = best[levelIdx];\n    const prevStars = prev ? prev.stars : 0;\n    const prevTime = prev && prev.time != null ? prev.time : Infinity;\n    const better = !prev || stars > prevStars || time < prevTime;\n    const nextStars = Math.max(prevStars, stars);\n    const nextTime = Math.min(prevTime, time);\n    if (better) best[levelIdx] = { time: nextTime, stars: nextStars };")
 
-    .replace(", extras: 6, extraGap: 8, fog: 12 },\n];", ", extras: 6, extraGap: 8, fog: 12 },\n  { name: '金蛋大盗', maze: 17, orbs: 4, enemies: 7, spdMin: 0.56, spdMax: 0.64, lives: 3, extras: 0, special: 'golden', needStars: 20 },\n];")
+    .replace(", extras: 6, extraGap: 8, fog: 12, chase3: true },\n];", ", extras: 6, extraGap: 8, fog: 12, chase3: true },\n  { name: '金蛋大盗', maze: 17, orbs: 4, enemies: 7, spdMin: 0.56, spdMax: 0.64, lives: 3, extras: 0, special: 'golden', needStars: 20 },\n];")
     .replace("    if (idx === 8) setBanner('⚠️ 难度飙升：超大迷宫 + 红球寻路');\n    else if (idx === 11) setBanner('😈 恶魔难度 · 通关率仅 0.01%');", "    if (idx === 12) setBanner('🥚 金蛋大盗：每抢一颗金蛋，全场红球暴走 10 秒！');\n    else if (idx === 8) setBanner('⚠️ 难度飙升：超大迷宫 + 红球寻路');\n    else if (idx === 11) setBanner('😈 恶魔难度 · 通关率仅 0.01%');")
     .replace("              const locked = i > save.unlocked;", "              const locked = lv.special ? Object.keys(save.best).reduce((s, k) => s + (LEVELS[k] && !LEVELS[k].special ? ((save.best[k] && save.best[k].stars) || 0) : 0), 0) < (lv.needStars || 20) : i > save.unlocked;")
     .replace("className: `lv ${locked ? 'locked' : ''}`", "className: `lv ${locked ? 'locked' : ''}${lv.special ? ' special' : ''}`")
