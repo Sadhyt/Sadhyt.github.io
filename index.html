@@ -674,7 +674,47 @@ try {
       return null;
     };
 
-    const reshuffleMaze = () => {`)
+    const reshuffleMaze = () => {
+      const m = arena.maze;
+      if (!m) return;
+      const used = new Set();
+      const sr = Math.floor((arena.startZ - m.oz) / m.CELL);
+      const sc = Math.floor((arena.startX - m.ox) / m.CELL);
+      used.add(sr * 100 + sc);
+      player.x = arena.startX;
+      player.z = arena.startZ;
+      player.y = 0.5;
+      player.vy = 0;
+      player.grounded = true;
+      for (const o of arena.orbs) {
+        if (o.taken) continue;
+        const p = randomMazeCellFar(12, used);
+        if (p) { o.x = p.x; o.z = p.z; }
+      }
+      for (const it of arena.items) {
+        if (it.taken) continue;
+        const p = randomMazeCellFar(12, used);
+        if (p) {
+          it.x = p.x;
+          it.z = p.z;
+          if (it.mesh) { it.mesh.position.x = p.x; it.mesh.position.z = p.z; }
+        }
+      }
+      for (const e of arena.enemies) {
+        const p = randomMazeCellFar(24, used);
+        if (p) { e.x = p.x; e.z = p.z; }
+        e.y = 0.5;
+        e.vy = 0;
+        e.grounded = true;
+        e.stun = 0;
+        e.wanderT = 0;
+        e.wx = undefined;
+        e.wz = undefined;
+        if (e.mesh) e.mesh.position.set(e.x, 0.5, e.z);
+      }
+    };
+
+    const respawnEnemy = (e) => {`)
     .replace("    let elapsed = 0;", "    let elapsed = 0;\n    let nextMaze = 126;")
     .replace("      elapsed += dt;", "      elapsed += dt;\n      if (level.endless && arena.maze && elapsed >= nextMaze) {\n        nextMaze += 126;\n        rebuildMaze();\n        reshuffleMaze();\n        setBanner('🧱 迷宫变化！重新找路！');\n        if (bannerTimer.current) clearTimeout(bannerTimer.current);\n        bannerTimer.current = setTimeout(() => setBanner(''), 2400);\n        beep(660, 0.2, 'square', 0.08);\n      }")
     .replace("        for (let t = 0; t < 80; t++) {\n          x = (Math.random() * 2 - 1) * (half - 2);\n          z = (Math.random() * 2 - 1) * (half - 2);\n          if (Math.hypot(x - player.x, z - player.z) < 6) continue;\n          const rr = resolve(x, z, 0.5);\n          if (Math.abs(rr.x - x) > 0.05 || Math.abs(rr.z - z) > 0.05) continue;\n          if (arena.orbs.some((o) => !o.taken && Math.hypot(o.x - x, o.z - z) < 2)) continue;\n          ok = true;\n          break;\n        }", "        const mm = arena.maze;\n        for (let t = 0; t < 80; t++) {\n          if (mm) {\n            const r = Math.floor(Math.random() * mm.N);\n            const c = Math.floor(Math.random() * mm.N);\n            x = mm.ox + (c + 0.5) * mm.CELL;\n            z = mm.oz + (r + 0.5) * mm.CELL;\n          } else {\n            x = (Math.random() * 2 - 1) * (half - 2);\n            z = (Math.random() * 2 - 1) * (half - 2);\n          }\n          if (Math.hypot(x - player.x, z - player.z) < 6) continue;\n          if (!mm) {\n            const rr = resolve(x, z, 0.5);\n            if (Math.abs(rr.x - x) > 0.05 || Math.abs(rr.z - z) > 0.05) continue;\n          }\n          if (arena.orbs.some((o) => !o.taken && Math.hypot(o.x - x, o.z - z) < 2)) continue;\n          ok = true;\n          break;\n        }")
