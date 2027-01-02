@@ -246,10 +246,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v5.8</div>
+<div id="ver">HYT.v5.9</div>
 <div id="notice">
   <div class="ncard">
-    <h2>HYT.v5.8 更新公告</h2>
+    <h2>HYT.v5.9 更新公告</h2>
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
@@ -262,9 +262,9 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       <li><b>手机适配</b>：方向箭头固定在手机屏幕下方；横屏结算界面可滚动、自动紧凑显示。</li>
       <li><b>全屏</b>：手机浏览器不支持网页全屏时，会提示用「添加到主屏幕」全屏玩。</li>
       <li><b>意见箱</b>：菜单里新增 ✉️ 意见箱，写完点「发送」直接提交到 hyt_111126@163.com。</li>
-      <li><b>特殊关</b>：集满 20 颗星解锁「金蛋大盗」——地图里 3 颗金蛋，拿到后要带回起点金圈才算数；拿着金蛋时红球疯追、屏幕抖动和泛红加重。</li>
+      <li><b>特殊关</b>：集满 20 颗星解锁「金蛋大盗」——地图里 3 颗金蛋，拿到后要带回金圈才算数；拿着金蛋时金圈位置会持续高亮显示，每放回一次金圈还会换位置；红球疯追、屏幕抖动和泛红加重。</li>
       <li><b>无尽模式</b>：不标关卡序号，红心可无限叠加、没有血量上限；金币一波接一波，红球越刷越多；迷宫每 126 秒变化一次，HUD 显示换图倒计时，看你能撑多久。</li>
-      <li><b>版本号</b>：升级为 HYT.v5.8。</li>
+      <li><b>版本号</b>：升级为 HYT.v5.9。</li>
     </ul>
     <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
   </div>
@@ -525,7 +525,7 @@ try {
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12 }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
-    .replace('"HYT.v5.0"', '"HYT.v5.8"')
+    .replace('"HYT.v5.0"', '"HYT.v5.9"')
     .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const ml = (LEVELS[levelIdx] && LEVELS[levelIdx].lives) || 3;\n    const stars = ml <= 2 ? (hits >= 3 ? 1 : lives >= ml ? 3 : 2) : lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
     .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
@@ -722,6 +722,109 @@ try {
     .replace("hud.carried > 0 && React.createElement('span', { className: \"buff\",}, \"🥚×\", hud.carried)", "hud.carried > 0 && React.createElement('span', { className: \"buff\",}, \"🥚×\", hud.carried), hud.mazeNext > 0 && React.createElement('span', { className: \"buff\",}, \"🧱\", Math.ceil(hud.mazeNext))")
     .replace("还有无尽模式", "还有迷宫每 126 秒变一次的无尽模式")
     .split("carried: 0, arrow: 0 }").join("carried: 0, mazeNext: 0, arrow: 0 }")
+
+    .replace(`    else if (idx === 12) setBanner('🥚 金蛋大盗：把金蛋带回起点金圈才算数，拿着金蛋红球会疯追！');`, `    else if (idx === 12) setBanner('🥚 金蛋大盗：把金蛋带回金圈才算数，放回一次金圈就换位置，拿着金蛋红球会疯追！');`)
+    .replace(`    // 金蛋大盗：起点金圈（金蛋回收点）
+    if (level.special === 'golden') {
+      const dropRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.6, 0.16, 10, 30),
+        new THREE.MeshBasicMaterial({ color: 0xffd60a, transparent: true, opacity: 0.85 })
+      );
+      dropRing.rotation.x = Math.PI / 2;
+      dropRing.position.set(arena.startX, 0.14, arena.startZ);
+      scene.add(dropRing);
+    }`, `    // 金蛋大盗：金圈（金蛋回收点，放回一次就换位置）
+    let dropRing = null;
+    let dropBeam = null;
+    let dropX = arena.startX;
+    let dropZ = arena.startZ;
+    if (level.special === 'golden') {
+      dropRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.6, 0.16, 10, 30),
+        new THREE.MeshBasicMaterial({ color: 0xffd60a, transparent: true, opacity: 0.85 })
+      );
+      dropRing.rotation.x = Math.PI / 2;
+      dropRing.position.set(dropX, 0.14, dropZ);
+      dropBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.55, 0.55, 12, 14, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: 0.32, depthTest: false, depthWrite: false, side: THREE.DoubleSide })
+      );
+      dropBeam.position.set(dropX, 6, dropZ);
+      dropBeam.renderOrder = 998;
+      dropBeam.visible = false;
+      scene.add(dropRing, dropBeam);
+    }`)
+    .replace(`      // 金蛋大盗：把金蛋带回起点金圈
+      if (level.special === 'golden' && carried > 0 && Math.hypot(player.x - arena.startX, player.z - arena.startZ) < 1.7) {
+        orbsGot += carried;
+        score += 30 * carried;
+        carried = 0;
+        beep(1180, 0.2, 'triangle', 0.08);
+        setBanner('✅ 金蛋入账 ' + orbsGot + '/' + arena.orbs.length + '！');
+        if (bannerTimer.current) clearTimeout(bannerTimer.current);
+        bannerTimer.current = setTimeout(() => setBanner(''), 1500);
+        if (orbsGot >= arena.orbs.length) {
+          finish('win');
+          return;
+        }
+      }
+
+      // timed item respawn
+      itemSpawnT -= dt;`, `      // 金蛋大盗：把金蛋带回金圈
+      if (level.special === 'golden' && carried > 0 && Math.hypot(player.x - dropX, player.z - dropZ) < 1.7) {
+        orbsGot += carried;
+        score += 30 * carried;
+        carried = 0;
+        beep(1180, 0.2, 'triangle', 0.08);
+        if (orbsGot >= arena.orbs.length) {
+          finish('win');
+          return;
+        }
+        const gm = arena.maze;
+        if (gm) {
+          const used2 = new Set();
+          const markCell = (mx, mz) => {
+            const r = Math.floor((mz - gm.oz) / gm.CELL);
+            const c = Math.floor((mx - gm.ox) / gm.CELL);
+            used2.add(r * 100 + c);
+          };
+          markCell(dropX, dropZ);
+          for (const o of arena.orbs) if (!o.taken) markCell(o.x, o.z);
+          for (const it of arena.items) if (!it.taken) markCell(it.x, it.z);
+          const np = randomMazeCellFar(12, used2);
+          if (np) {
+            dropX = np.x;
+            dropZ = np.z;
+            if (dropRing) dropRing.position.set(dropX, 0.14, dropZ);
+            if (dropBeam) dropBeam.position.set(dropX, 6, dropZ);
+          }
+        }
+        setBanner('✅ 金蛋入账 ' + orbsGot + '/' + arena.orbs.length + '！金圈换位置了！');
+        if (bannerTimer.current) clearTimeout(bannerTimer.current);
+        bannerTimer.current = setTimeout(() => setBanner(''), 1800);
+      }
+
+      // 金圈：拿着金蛋时持续高亮显示位置
+      if (dropRing) {
+        dropRing.rotation.z += dt * 1.2;
+        const dropVis = carried > 0;
+        dropRing.material.depthTest = !dropVis;
+        dropRing.renderOrder = dropVis ? 997 : 0;
+        dropRing.material.opacity = dropVis ? 1 : 0.85;
+        if (dropBeam) {
+          dropBeam.visible = dropVis;
+          if (dropVis) {
+            dropBeam.material.opacity = 0.28 + 0.12 * Math.sin(elapsed * 5);
+            const bs = 1 + 0.08 * Math.sin(elapsed * 5);
+            dropBeam.scale.x = bs;
+            dropBeam.scale.z = bs;
+          }
+        }
+      }
+
+      // timed item respawn
+      itemSpawnT -= dt;`)
+    .replace(`          near = { x: arena.startX, z: arena.startZ };`, `          near = { x: dropX, z: dropZ };`)
     .replace("👁️透视红球 🦘超级跳", "👁️透视红球 🦘超级跳 🔍透视金币");
 } catch (e) {}
 const st = document.createElement('style');
