@@ -25,6 +25,10 @@
     const fixes = await fetch('./patch-v86.json?' + Date.now()).then((r) => r.json());
     for (const pair of fixes) html = html.replace(pair[0], pair[1]);
   }
+  if (html.indexOf('HYT.v8.6') !== -1) {
+    const fixes2 = await fetch('./patch-v87.json?' + Date.now()).then((r) => r.json());
+    for (const pair of fixes2) html = html.replace(pair[0], pair[1]);
+  }
   const doc = new DOMParser().parseFromString(html, 'text/html');
   document.title = doc.title;
   document.head.querySelectorAll('style').forEach((e) => e.remove());
