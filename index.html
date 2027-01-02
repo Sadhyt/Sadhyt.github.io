@@ -187,6 +187,8 @@ body:has(.menu) #musicBtn { display: inline-flex; }
   var MUSIC_VOL = 0.32;
   window.__musicMuted = true;
   try { window.__musicMuted = localStorage.getItem('ball3d.music') !== '1'; } catch (e) {}
+  window.__sfxEnabled = true;
+  try { window.__sfxEnabled = localStorage.getItem('ball3d.sfx') !== '0'; } catch (e) {}
   try {
     if (!window.__partyMusic) {
       var audio = new Audio('https://sqdd.myapp.com/myapp/qqteam/QIM/QIM-Music20s/ThePartyTroll.mp3');
@@ -252,10 +254,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v7.9</div>
+<div id="ver">HYT.v8.0</div>
 <div id="notice">
   <div class="ncard">
-    <h2>HYT.v7.9 更新公告</h2>
+    <h2>HYT.v8.0 更新公告</h2>
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
@@ -280,7 +282,8 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       <li><b>主页调整</b>：两条提示的文字对调——上方小字是「🏆 全满星找作者领手册」，下方醒目金色提示是「📱 建议横屏游玩」。</li>
       <li><b>主页提示</b>：「🏆 全满星找作者领手册」提示调大了一点。</li>
       <li><b>修复</b>：修复网页版特殊关「金蛋大盗」和无尽模式从关卡列表消失的问题（上次给第 12 关加配置后，追加特殊关的匹配串没同步更新）。</li>
-      <li><b>版本号</b>：升级为 HYT.v7.9。</li>
+      <li><b>音效开关</b>：菜单新增音效开关（🔔 音效 / 🔕 音效），默认开启；关闭后红球声音、拾取和技能提示音都会静音，不影响背景音乐，设置会自动记住。</li>
+      <li><b>版本号</b>：升级为 HYT.v8.0。</li>
     </ul>
     <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
   </div>
@@ -506,9 +509,43 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       } else { fallbackCopy(t, done); }
     } catch (e) { fallbackCopy(t, done); }
   });
+  function playSfxTest() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!window.__sfxCtx) window.__sfxCtx = new AC();
+      var ctx = window.__sfxCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.value = 880;
+      var t = ctx.currentTime;
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 0.12);
+    } catch (e) {}
+  }
   function addBtn() {
     var tools = document.querySelector('.menu-tools');
     if (!tools) return;
+    if (!document.getElementById('sfxBtn')) {
+      var sb = document.createElement('button');
+      sb.id = 'sfxBtn';
+      sb.className = 'mini-btn';
+      sb.type = 'button';
+      sb.textContent = window.__sfxEnabled ? '🔔 音效' : '🔕 音效';
+      sb.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        window.__sfxEnabled = !window.__sfxEnabled;
+        try { localStorage.setItem('ball3d.sfx', window.__sfxEnabled ? '1' : '0'); } catch (err) {}
+        sb.textContent = window.__sfxEnabled ? '🔔 音效' : '🔕 音效';
+        if (window.__sfxEnabled) playSfxTest();
+      });
+      tools.appendChild(sb);
+    }
     if (!document.getElementById('fbBtn')) {
       var b = document.createElement('button');
       b.id = 'fbBtn';
@@ -555,7 +592,8 @@ try {
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12, chase3: true }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
-    .replace('"HYT.v5.0"', '"HYT.v7.9"')
+    .replace('"HYT.v5.0"', '"HYT.v8.0"')
+    .replace("const beep = (freq, dur, type = 'sine', vol = 0.06, pan = 0) => {\n  try {", "const beep = (freq, dur, type = 'sine', vol = 0.06, pan = 0) => {\n  if (window.__sfxEnabled === false) return;\n  try {")
     .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const ml = (LEVELS[levelIdx] && LEVELS[levelIdx].lives) || 3;\n    const stars = ml <= 2 ? (hits >= 3 ? 1 : lives >= ml ? 3 : 2) : lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
     .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
