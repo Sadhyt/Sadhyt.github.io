@@ -264,10 +264,10 @@ body:has(.menu) #sfxBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v8.1</div>
+<div id="ver">HYT.v8.2</div>
 <div id="notice">
   <div class="ncard">
-    <h2>HYT.v8.1 更新公告</h2>
+    <h2>HYT.v8.2 更新公告</h2>
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
@@ -294,7 +294,8 @@ body:has(.menu) #sfxBtn { display: inline-flex; }
       <li><b>修复</b>：修复网页版特殊关「金蛋大盗」和无尽模式从关卡列表消失的问题（上次给第 12 关加配置后，追加特殊关的匹配串没同步更新）。</li>
       <li><b>音效开关</b>：菜单新增音效开关（🔔 音效 / 🔕 音效），默认开启；关闭后红球声音、拾取和技能提示音都会静音，不影响背景音乐，设置会自动记住。</li>
       <li><b>音效开关位置</b>：把音效开关移到音乐开关旁边（网页版在左上角音乐按钮右侧）。</li>
-      <li><b>版本号</b>：升级为 HYT.v8.1。</li>
+      <li><b>新特殊关</b>：新增 3 个特殊关——🎰 疯狂扭蛋机（10 星解锁，每捡一枚金币随机触发好运/坏运事件）、🔥 烫脚浮岛（13 星解锁，踩上去约 1 秒就塌，掉进熔岩扣命）、🔦 全黑手电（16 星解锁，只有手电光圈能照亮，红球只露红眼）。</li>
+      <li><b>版本号</b>：升级为 HYT.v8.2。</li>
     </ul>
     <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
   </div>
@@ -601,7 +602,7 @@ try {
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12, chase3: true }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
-    .replace('"HYT.v5.0"', '"HYT.v8.1"')
+    .replace('"HYT.v5.0"', '"HYT.v8.2"')
     .replace("const beep = (freq, dur, type = 'sine', vol = 0.06, pan = 0) => {\n  try {", "const beep = (freq, dur, type = 'sine', vol = 0.06, pan = 0) => {\n  if (window.__sfxEnabled === false) return;\n  try {")
     .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const ml = (LEVELS[levelIdx] && LEVELS[levelIdx].lives) || 3;\n    const stars = ml <= 2 ? (hits >= 3 ? 1 : lives >= ml ? 3 : 2) : lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
     .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
@@ -960,7 +961,259 @@ try {
     .replace("    const reshuffleMaze = () => {", "    const spawnGoldEnemy = () => {\n      if (arena.enemies.length >= 32) return;\n      const p = randomMazeCellFar(20, new Set());\n      if (!p) return;\n      const m = new THREE.Mesh(enemyGeo, matRed);\n      m.position.set(p.x, 0.5, p.z);\n      const mk = new THREE.Mesh(enemyGeo, matXray);\n      mk.scale.set(1.35, 1.35, 1.35);\n      mk.position.set(p.x, 0.5, p.z);\n      mk.renderOrder = 999;\n      mk.visible = false;\n      scene.add(m, mk);\n      const rf = level.spdMin + Math.random() * (level.spdMax - level.spdMin);\n      arena.enemies.push({ x: p.x, z: p.z, stun: 0, kind: 'chaser', vx: 0, vz: 0, spd: PLAYER_SPEED * Math.max(0.4, Math.min(0.8, rf)), mesh: m, marker: mk, y: 0.5, vy: 0, grounded: true, jumpCd: 1.5 });\n    };\n\n    const reshuffleMaze = () => {")
     .replace("        setBanner('✅ 金蛋入账 ' + orbsGot + '/' + arena.orbs.length + '！金圈换位置了！');\n        if (bannerTimer.current) clearTimeout(bannerTimer.current);\n        bannerTimer.current = setTimeout(() => setBanner(''), 1800);", "        let addN = 0;\n        if (orbsGot === 1) addN = 2;\n        else if (orbsGot === 2) addN = 3;\n        for (let k = 0; k < addN; k++) spawnGoldEnemy();\n        setBanner('✅ 金蛋入账 ' + orbsGot + '/' + arena.orbs.length + '！' + (addN > 0 ? '新来了 ' + addN + ' 只红球！' : '') + '金圈换位置了！');\n        if (bannerTimer.current) clearTimeout(bannerTimer.current);\n        bannerTimer.current = setTimeout(() => setBanner(''), 2000);")
     .split("const es = Math.min(PLAYER_SPEED * 0.86, e.spd * rage * tierBoost * (carried > 0 ? 1.18 : 1)) * dt;").join("const es = (carried > 0 ? PLAYER_SPEED * 0.88 : Math.min(PLAYER_SPEED * 0.86, e.spd * rage * tierBoost)) * dt;")
-    .replace("👁️透视红球 🦘超级跳", "👁️透视红球 🦘超级跳 🔍透视金币");
+    .replace("👁️透视红球 🦘超级跳", "👁️透视红球 🦘超级跳 🔍透视金币")
+    .replace(`  { name: '无尽模式', maze: 17, orbs: 6, enemies: 5, spdMin: 0.5, spdMax: 0.58, extras: 3, extraGap: 11, endless: true },
+];`, `  { name: '无尽模式', maze: 17, orbs: 6, enemies: 5, spdMin: 0.5, spdMax: 0.58, extras: 3, extraGap: 11, endless: true },
+  { name: '疯狂扭蛋机', maze: 17, orbs: 10, enemies: 5, spdMin: 0.55, spdMax: 0.63, lives: 3, extras: 0, special: 'gacha', needStars: 10 },
+  { name: '烫脚浮岛', orbs: 12, enemies: 0, spdMin: 0.5, spdMax: 0.58, pillars: 0, lives: 3, extras: 0, special: 'lava', needStars: 13 },
+  { name: '全黑手电', maze: 17, orbs: 12, enemies: 6, spdMin: 0.5, spdMax: 0.58, lives: 3, extras: 0, special: 'dark', needStars: 16 },
+];`)
+    .replace("    else if (idx === 8) setBanner('⚠️ 难度飙升：超大迷宫 + 红球寻路');", `    else if (idx === 14) setBanner('🎰 疯狂扭蛋机：每捡一枚金币，随机触发好运或坏运事件！');
+    else if (idx === 15) setBanner('🔥 烫脚浮岛：踩上去约 1 秒就会塌，跳着走别停！');
+    else if (idx === 16) setBanner('🔦 全黑手电：只有手电光圈能照亮，红球只剩红眼睛！');
+    else if (idx === 8) setBanner('⚠️ 难度飙升：超大迷宫 + 红球寻路');`)
+    .replace(`    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x8fd3ff);
+    scene.fog = new THREE.Fog(0x8fd3ff, level.fog ? 1.5 : 26, _nullishCoalesce(level.fog, () => ( 60)));
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 150);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x5f8a55, 1.25));
+    const dir = new THREE.DirectionalLight(0xffffff, 1.5);
+    dir.position.set(8, 16, 6);
+    scene.add(dir);`, `    const scene = new THREE.Scene();
+    const isDark = level.special === 'dark';
+    scene.background = new THREE.Color(isDark ? 0x01020a : 0x8fd3ff);
+    scene.fog = isDark ? new THREE.Fog(0x01020a, 1.0, 10.5) : new THREE.Fog(0x8fd3ff, level.fog ? 1.5 : 26, _nullishCoalesce(level.fog, () => ( 60)));
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 150);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x5f8a55, isDark ? 0.06 : 1.25));
+    const dir = new THREE.DirectionalLight(0xffffff, isDark ? 0.04 : 1.5);
+    dir.position.set(8, 16, 6);
+    scene.add(dir);
+    const torch = isDark ? new THREE.SpotLight(0xfff2c8, 2.4, 34, 0.78, 0.55, 0) : null;
+    if (torch) {
+      torch.position.set(arena.startX, 9.5, arena.startZ);
+      torch.target.position.set(arena.startX, 0, arena.startZ);
+      scene.add(torch, torch.target);
+    }`)
+    .replace(`    const matFloor = new THREE.MeshLambertMaterial({ color: 0x58c24a });
+    const matFloor2 = new THREE.MeshLambertMaterial({ color: 0x4cb043 });`, `    const isLava = level.special === 'lava';
+    const matFloor = new THREE.MeshLambertMaterial({ color: isLava ? 0xff5a1f : 0x58c24a });
+    const matFloor2 = new THREE.MeshLambertMaterial({ color: isLava ? 0xff7a2a : 0x4cb043 });`)
+    .replace(`      e.marker = mk;
+      scene.add(m, mk);
+    }
+
+    let W = 0;`, `      e.marker = mk;
+      scene.add(m, mk);
+    }
+
+    // 烫脚浮岛：会塌的浮空平台
+    let lavaTiles = null;
+    if (isLava) {
+      const TN = 9;
+      const TC = (half * 2) / TN;
+      const matPlatA = new THREE.MeshLambertMaterial({ color: 0xffd98a, emissive: 0x3a2400 });
+      const matPlatB = new THREE.MeshLambertMaterial({ color: 0xffc266, emissive: 0x3a2400 });
+      const platGeo = new THREE.BoxGeometry(TC - 0.08, 0.32, TC - 0.08);
+      lavaTiles = [];
+      for (let ti = 0; ti < TN; ti++) {
+        for (let tj = 0; tj < TN; tj++) {
+          const tx = -half + (ti + 0.5) * TC;
+          const tz = -half + (tj + 0.5) * TC;
+          const pm = new THREE.Mesh(platGeo, (ti + tj) % 2 === 0 ? matPlatA : matPlatB);
+          pm.position.set(tx, 0.34, tz);
+          scene.add(pm);
+          lavaTiles.push({ i: ti, j: tj, x: tx, z: tz, mesh: pm, state: 0, armed: false, t: 0, down: 0 });
+        }
+      }
+    }
+    // 全黑手电：给红球加两只发光的红眼睛
+    if (isDark) {
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2a1a, fog: false });
+      const eyeGeo = new THREE.SphereGeometry(0.1, 8, 6);
+      for (const e of arena.enemies) {
+        const eg = new THREE.Group();
+        const e1 = new THREE.Mesh(eyeGeo, eyeMat);
+        e1.position.set(-0.17, 0.55, 0);
+        const e2 = new THREE.Mesh(eyeGeo, eyeMat);
+        e2.position.set(0.17, 0.55, 0);
+        eg.add(e1, e2);
+        eg.position.set(e.x, 0.5, e.z);
+        e.eyes = eg;
+        scene.add(eg);
+      }
+    }
+
+    let W = 0;`)
+    .replace(`    let elapsed = 0;
+    let nextMaze = 26 + Math.random() * 52;`, `    let elapsed = 0;
+    let nextMaze = 26 + Math.random() * 52;
+    let gachaSlowT = 0;
+    let gachaFastT = 0;
+    let gachaRageT = 0;
+    let gachaSlowedT = 0;`)
+    .replace("      if (dashCd > 0) dashCd = Math.max(0, dashCd - dt);", `      if (gachaSlowT > 0) gachaSlowT = Math.max(0, gachaSlowT - dt);
+      if (gachaFastT > 0) gachaFastT = Math.max(0, gachaFastT - dt);
+      if (gachaRageT > 0) gachaRageT = Math.max(0, gachaRageT - dt);
+      if (gachaSlowedT > 0) gachaSlowedT = Math.max(0, gachaSlowedT - dt);
+      if (torch) {
+        torch.position.set(player.x, 9.5, player.z);
+        torch.target.position.set(player.x, 0, player.z);
+      }
+      if (isDark) {
+        for (const e of arena.enemies) {
+          if (e.eyes) e.eyes.position.set(e.x, 0.5, e.z);
+        }
+      }
+      if (lavaTiles) {
+        for (const tl of lavaTiles) {
+          if (tl.state === 0) {
+            if (tl.armed) {
+              tl.t -= dt;
+              if (tl.t <= 0) {
+                tl.state = 1;
+                tl.down = 3.2;
+                tl.mesh.position.y = 0.2;
+              }
+            }
+          } else {
+            tl.down -= dt;
+            tl.mesh.position.y = Math.max(-1.4, tl.mesh.position.y - dt * 7);
+            if (tl.down <= 0) {
+              tl.state = 0;
+              tl.armed = false;
+              tl.mesh.position.y = 0.34;
+            }
+          }
+        }
+        const TC2 = (half * 2) / 9;
+        let ci = Math.floor((player.x + half) / TC2);
+        let cj = Math.floor((player.z + half) / TC2);
+        ci = Math.max(0, Math.min(8, ci));
+        cj = Math.max(0, Math.min(8, cj));
+        const tl = lavaTiles.find((t) => t.i === ci && t.j === cj);
+        if (player.y <= 0.62 && !over) {
+          if (!tl || tl.state === 1) {
+            lavaHit();
+          } else if (!tl.armed) {
+            tl.armed = true;
+            tl.t = 1.15;
+          }
+        }
+      }
+      if (dashCd > 0) dashCd = Math.max(0, dashCd - dt);`)
+    .replace("    const step = (now) => {", `    const gachaPick = () => {
+      const ev = Math.floor(Math.random() * 11);
+      const say = (txt, ok) => {
+        setBanner(txt);
+        if (bannerTimer.current) clearTimeout(bannerTimer.current);
+        bannerTimer.current = setTimeout(() => setBanner(''), 2300);
+        beep(ok ? 1040 : 180, 0.18, ok ? 'triangle' : 'sawtooth', 0.07);
+      };
+      if (ev === 0) {
+        freezeT = 4;
+        say('🎉 欧气！全场红球冰冻 4 秒！', true);
+      } else if (ev === 1) {
+        if (player.lives < player.maxLives) {
+          player.lives += 1;
+          say('🎉 欧气！回了一颗心！', true);
+        } else {
+          score += 30;
+          say('🎉 欧气！满心奖励 +30 分！', true);
+        }
+      } else if (ev === 2) {
+        coinVisionT = 12;
+        say('🎉 欧气！透视全部金币 12 秒！', true);
+      } else if (ev === 3) {
+        gachaSlowT = 10;
+        say('🎉 欧气！红球减速 10 秒！', true);
+      } else if (ev === 4) {
+        const alive = arena.enemies.filter((e) => e.kind !== 'patrol');
+        if (alive.length) respawnEnemy(alive[Math.floor(Math.random() * alive.length)]);
+        say('🎉 欧气！一只红球被传走了！', true);
+      } else if (ev === 5) {
+        gachaRageT = 8;
+        say('💀 非酋！红球暴走 8 秒，快跑！', false);
+      } else if (ev === 6) {
+        spawnGoldEnemy();
+        spawnGoldEnemy();
+        say('💀 非酋！新来了 2 只红球！', false);
+      } else if (ev === 7) {
+        const p = randomMazeCellFar(10, new Set());
+        if (p) {
+          player.x = p.x;
+          player.z = p.z;
+          player.y = 0.5;
+          player.vy = 0;
+          player.grounded = true;
+        }
+        say('💀 非酋！你被传送到了随机位置！', false);
+      } else if (ev === 8) {
+        gachaFastT = 10;
+        say('💀 非酋！红球加速 10 秒！', false);
+      } else if (ev === 9) {
+        const used = new Set();
+        for (const o of arena.orbs) {
+          if (o.taken) continue;
+          const p = randomMazeCellFar(6, used);
+          if (p) {
+            o.x = p.x;
+            o.z = p.z;
+          }
+        }
+        say('💀 非酋！金币全部换了位置！', false);
+      } else {
+        gachaSlowedT = 6;
+        say('💀 非酋！你变慢了 6 秒！', false);
+      }
+    };
+    const lavaHit = () => {
+      if (player.inv > 0.4) return;
+      player.lives -= 1;
+      player.hits += 1;
+      combo = 0;
+      comboT = 0;
+      shake = 0.35;
+      player.inv = 1.8;
+      beep(140, 0.22, 'sawtooth', 0.07);
+      setBanner('🔥 掉进熔岩了！');
+      if (bannerTimer.current) clearTimeout(bannerTimer.current);
+      bannerTimer.current = setTimeout(() => setBanner(''), 1500);
+      if (player.lives <= 0) {
+        finish('掉进熔岩了！');
+        return;
+      }
+      const safe = (lavaTiles || []).filter((t) => t.state === 0 && !t.armed && Math.abs(t.x) < half * 0.65 && Math.abs(t.z) < half * 0.65);
+      const spot = safe.length ? safe[Math.floor(Math.random() * safe.length)] : { x: 0, z: 0 };
+      player.x = spot.x;
+      player.z = spot.z;
+      player.y = 0.5;
+      player.vy = 0;
+      player.grounded = true;
+      if (lavaTiles) {
+        for (const t of lavaTiles) {
+          if (Math.abs(t.x - spot.x) < 0.1 && Math.abs(t.z - spot.z) < 0.1) {
+            t.armed = true;
+            t.t = 1.6;
+          }
+        }
+      }
+      try {
+        if (window.fishpocket && window.fishpocket.vibrate && window.fishpocket.vibrate.short) window.fishpocket.vibrate.short('heavy');
+      } catch (e) {}
+    };
+
+    const step = (now) => {`)
+    .replace(`            beep(760 + Math.min(orbsGot, 10) * 35, 0.07, 'triangle', 0.05);
+          }
+          if (level.special !== 'golden' && orbsGot >= arena.orbs.length) {`, `            beep(760 + Math.min(orbsGot, 10) * 35, 0.07, 'triangle', 0.05);
+            if (level.special === 'gacha' && orbsGot < arena.orbs.length) gachaPick();
+          }
+          if (level.special !== 'golden' && orbsGot >= arena.orbs.length) {`)
+    .replace("      let speed = PLAYER_SPEED * (speedT > 0 ? 1.6 : 1);", "      let speed = PLAYER_SPEED * (speedT > 0 ? 1.6 : 1) * (gachaSlowedT > 0 ? 0.62 : 1);")
+    .split("const es = (carried > 0 ? PLAYER_SPEED * 0.88 : Math.min(PLAYER_SPEED * 0.86, e.spd * rage * tierBoost)) * dt;").join("const es = (carried > 0 ? PLAYER_SPEED * 0.88 : Math.min(PLAYER_SPEED * 0.86, e.spd * rage * tierBoost * (gachaSlowT > 0 ? 0.6 : gachaRageT > 0 ? 1.12 : gachaFastT > 0 ? 1.25 : 1))) * dt;")
+    .replace("        const chaseR = carried > 0 ? 1e9 : (e === nearestChaser || (chase3Set && chase3Set.has(e))) ? 26 : 11;", "        const chaseR = (carried > 0 || gachaRageT > 0) ? 1e9 : (e === nearestChaser || (chase3Set && chase3Set.has(e))) ? 26 : 11;");
 } catch (e) {}
 const st = document.createElement('style');
 st.textContent = payload.css;
