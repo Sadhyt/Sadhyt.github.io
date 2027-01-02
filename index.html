@@ -20,7 +20,11 @@
     b64 = b64.slice(0, 28384) + 'p' + b64.slice(28385);
   }
   const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-  const html = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  let html = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  if (html.indexOf('HYT.v8.5') !== -1) {
+    const fixes = await fetch('./patch-v86.json?' + Date.now()).then((r) => r.json());
+    for (const pair of fixes) html = html.replace(pair[0], pair[1]);
+  }
   const doc = new DOMParser().parseFromString(html, 'text/html');
   document.title = doc.title;
   document.head.querySelectorAll('style').forEach((e) => e.remove());
