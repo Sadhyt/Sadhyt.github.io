@@ -246,10 +246,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v6.9</div>
+<div id="ver">HYT.v7.0</div>
 <div id="notice">
   <div class="ncard">
-    <h2>HYT.v6.9 更新公告</h2>
+    <h2>HYT.v7.0 更新公告</h2>
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
@@ -266,9 +266,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       <li><b>无尽模式</b>：不标关卡序号，红心可无限叠加、没有血量上限；金币一波接一波，每 52 秒新投放 1 只红球；迷宫每 26～78 秒随机变化一次，HUD 显示换图倒计时，看你能撑多久。</li>
       <li><b>无尽模式换图</b>：迷宫每 26～78 秒随机重排时，玩家位置保持不变（不再送回起点），只更换墙壁、金币、道具和红球的位置。</li>
       <li><b>无尽模式开局</b>：开局提示不再显示换图时间，只提示红心无上限。</li>
+      <li><b>无尽模式纪录</b>：关卡列表里无尽模式旁边显示历史最长存活时间（如「最长 87.3s」），每次被淘汰后若超过纪录会自动更新。</li>
       <li><b>修复</b>：修复无尽模式迷宫换图时部分墙壁不显示（或残留旧墙）的问题——墙体实例改按最大数量分配，换图后按新墙数量绘制。</li>
       <li><b>修复</b>：修复网页版连续踩两次红球时画面卡死的问题（补回缺失的重生函数，踩第二下会把红球弹走重生）。</li>
-      <li><b>版本号</b>：升级为 HYT.v6.9。</li>
+      <li><b>版本号</b>：升级为 HYT.v7.0。</li>
     </ul>
     <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
   </div>
@@ -529,7 +530,7 @@ try {
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12 }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
-    .replace('"HYT.v5.0"', '"HYT.v6.9"')
+    .replace('"HYT.v5.0"', '"HYT.v7.0"')
     .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const ml = (LEVELS[levelIdx] && LEVELS[levelIdx].lives) || 3;\n    const stars = ml <= 2 ? (hits >= 3 ? 1 : lives >= ml ? 3 : 2) : lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
     .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
@@ -551,6 +552,7 @@ try {
     .replace("          superJumpT,\n          arrow: arrowDeg,", "          superJumpT,\n          coinVisionT,\n          arrow: arrowDeg,")
     .replace("hud.visionT > 0 && React.createElement('span', { className: \"buff\",}, \"👁️\", Math.ceil(hud.visionT))", "hud.visionT > 0 && React.createElement('span', { className: \"buff\",}, \"👁️\", Math.ceil(hud.visionT))\n            , hud.coinVisionT > 0 && React.createElement('span', { className: \"buff\",}, \"🔍\", Math.ceil(hud.coinVisionT))")
     .replace(", React.createElement('span', { className: \"lv-stars\",}, b ? starStr(b.stars) : locked ? '🔒' : '☆☆☆')", ", b && b.time != null && React.createElement('span', { className: \"lv-time\",}, b.time.toFixed(1) + 's'), React.createElement('span', { className: \"lv-stars\",}, b ? starStr(b.stars) : locked ? '🔒' : '☆☆☆')")
+    .replace("b && b.time != null && React.createElement('span', { className: \"lv-time\",}, b.time.toFixed(1) + 's')", "b && b.time != null && React.createElement('span', { className: \"lv-time\",}, lv.endless ? '最长 ' + b.time.toFixed(1) + 's' : b.time.toFixed(1) + 's')")
     .replace("    const best = { ...save.best };\n    const prev = best[levelIdx];\n    const better = !prev || stars > prev.stars || (stars === prev.stars && time < prev.time);\n    if (better) best[levelIdx] = { time, stars };", "    const best = { ...save.best };\n    const prev = best[levelIdx];\n    const prevStars = prev ? prev.stars : 0;\n    const prevTime = prev && prev.time != null ? prev.time : Infinity;\n    const better = !prev || stars > prevStars || time < prevTime;\n    const nextStars = Math.max(prevStars, stars);\n    const nextTime = Math.min(prevTime, time);\n    if (better) best[levelIdx] = { time: nextTime, stars: nextStars };")
 
     .replace(", extras: 6, extraGap: 8, fog: 12 },\n];", ", extras: 6, extraGap: 8, fog: 12 },\n  { name: '金蛋大盗', maze: 17, orbs: 4, enemies: 7, spdMin: 0.56, spdMax: 0.64, lives: 3, extras: 0, special: 'golden', needStars: 20 },\n];")
@@ -590,7 +592,8 @@ try {
     .replace("            if (player.lives < player.maxLives) player.lives += 1;", "            if (level.endless || player.lives < player.maxLives) player.lives += 1;")
     .replace("        if (activeHearts < 2 && elapsed - lastHeartSpawn > 30 && Math.random() < 0.08) {", "        if (level.endless ? (activeHearts < 3 && Math.random() < 0.45) : (activeHearts < 2 && elapsed - lastHeartSpawn > 30 && Math.random() < 0.08)) {")
     .replace(", [0, 1, 2].map((i) => (\n                React.createElement('span', { key: i,}, i < hud.lives ? '❤️' : '🖤')\n              ))", ", LEVELS[levelIdx].endless ? React.createElement('span', null, '❤️ ×', hud.lives) : [0, 1, 2].map((i) => (\n                React.createElement('span', { key: i,}, i < hud.lives ? '❤️' : '🖤')\n              ))")
-    .replace("      else onDead(reason);", "      else onDead(level.endless ? reason + '　♾️ 存活 ' + elapsed.toFixed(1) + ' 秒 · 金币 ' + orbsGot + ' · 得分 ' + score : reason);")
+    .replace("      else onDead(reason);", "      else onDead(level.endless ? reason + '　♾️ 存活 ' + elapsed.toFixed(1) + ' 秒 · 金币 ' + orbsGot + ' · 得分 ' + score : reason, level.endless ? elapsed : null);")
+    .replace("  const onDead = (reason) => {\n    setDeadReason(reason);", "  const onDead = (reason, survival) => {\n    if (survival != null && LEVELS[levelIdx] && LEVELS[levelIdx].endless) {\n      const prevB = save.best[levelIdx];\n      if (!prevB || prevB.time == null || survival > prevB.time) {\n        persist({ ...save, best: { ...save.best, [levelIdx]: { time: survival, stars: 0 } } });\n      }\n    }\n    setDeadReason(reason);")
 
     .replace("  { name: '金蛋大盗', maze: 17, orbs: 4, enemies: 7, spdMin: 0.56, spdMax: 0.64, lives: 3, extras: 0, special: 'golden', needStars: 20 },", "  { name: '金蛋大盗', maze: 17, orbs: 3, enemies: 7, spdMin: 0.56, spdMax: 0.64, lives: 3, extras: 0, special: 'golden', needStars: 20 },")
     .replace("    else if (idx === 12) setBanner('🥚 金蛋大盗：每抢一颗金蛋，全场红球暴走 10 秒！');", "    else if (idx === 12) setBanner('🥚 金蛋大盗：把金蛋带回起点金圈才算数，拿着金蛋红球会疯追！');")
