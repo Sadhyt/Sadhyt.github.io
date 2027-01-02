@@ -85,6 +85,7 @@ body:has(.menu) #ver { display: block; }
 }
 #musicBtn:active { transform: scale(0.96); }
 body:has(.menu) #musicBtn { display: inline-flex; }
+.lv-time { font-size: 13px; color: #9fb4d4; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .compass { bottom: calc(min(178px, 30dvh) + env(safe-area-inset-bottom)) !important; }
 @media (max-width: 480px), (max-height: 520px) { .compass { bottom: calc(28px + env(safe-area-inset-bottom)) !important; } }
 .modal-bg { overflow-y: auto !important; align-items: flex-start !important; -webkit-overflow-scrolling: touch; }
@@ -431,6 +432,7 @@ try {
     .split("superJumpT: 0, arrow: 0 }").join("superJumpT: 0, coinVisionT: 0, arrow: 0 }")
     .replace("          superJumpT,\n          arrow: arrowDeg,", "          superJumpT,\n          coinVisionT,\n          arrow: arrowDeg,")
     .replace("hud.visionT > 0 && React.createElement('span', { className: \"buff\",}, \"👁️\", Math.ceil(hud.visionT))", "hud.visionT > 0 && React.createElement('span', { className: \"buff\",}, \"👁️\", Math.ceil(hud.visionT))\n            , hud.coinVisionT > 0 && React.createElement('span', { className: \"buff\",}, \"🔍\", Math.ceil(hud.coinVisionT))")
+    .replace(", React.createElement('span', { className: \"lv-stars\",}, b ? starStr(b.stars) : locked ? '🔒' : '☆☆☆')", ", b && b.time != null && React.createElement('span', { className: \"lv-time\",}, b.time.toFixed(1) + 's'), React.createElement('span', { className: \"lv-stars\",}, b ? starStr(b.stars) : locked ? '🔒' : '☆☆☆')")
     .replace("👁️透视红球 🦘超级跳", "👁️透视红球 🦘超级跳 🔍透视金币");
 } catch (e) {}
 const st = document.createElement('style');
