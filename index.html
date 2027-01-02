@@ -156,7 +156,7 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 <div id="fbbox" hidden>
   <div class="fbcard">
     <h2>✉️ 意见箱</h2>
-    <p class="fbsub">写下你的建议或遇到的问题，会发送到 hyt_111126@163.com</p>
+    <p class="fbsub">写下你的建议或遇到的问题，会直接提交到 hyt_111126@163.com</p>
     <textarea id="fbText" maxlength="800" placeholder="说说你的想法、哪里不好玩、遇到什么问题…"></textarea>
     <p id="fbMsg">　</p>
     <div class="fbbtns">
@@ -239,10 +239,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v5.3</div>
+<div id="ver">HYT.v5.4</div>
 <div id="notice">
   <div class="ncard">
-    <h2>HYT.v5.3 更新公告</h2>
+    <h2>HYT.v5.4 更新公告</h2>
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
@@ -254,8 +254,8 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       <li><b>最快通关</b>：关卡列表里每关旁边显示自己最短的通关秒数。</li>
       <li><b>手机适配</b>：方向箭头固定在手机屏幕下方；横屏结算界面可滚动、自动紧凑显示。</li>
       <li><b>全屏</b>：手机浏览器不支持网页全屏时，会提示用「添加到主屏幕」全屏玩。</li>
-      <li><b>意见箱</b>：菜单里新增 ✉️ 意见箱，建议和问题会发送到 hyt_111126@163.com。</li>
-      <li><b>版本号</b>：升级为 HYT.v5.3。</li>
+      <li><b>意见箱</b>：菜单里新增 ✉️ 意见箱，写完点「发送」直接提交到 hyt_111126@163.com。</li>
+      <li><b>版本号</b>：升级为 HYT.v5.4。</li>
     </ul>
     <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
   </div>
@@ -434,13 +434,32 @@ body:has(.menu) #musicBtn { display: inline-flex; }
   function closeFb() { box.hidden = true; }
   document.getElementById('fbClose').addEventListener('click', closeFb);
   box.addEventListener('click', function (e) { if (e.target === box) closeFb(); });
-  document.getElementById('fbSend').addEventListener('click', function () {
+  var sendBtn = document.getElementById('fbSend');
+  sendBtn.addEventListener('click', function () {
     var t = (ta.value || '').trim();
     if (!t) { setMsg('先写点内容再发送吧'); return; }
-    setMsg('正在打开邮箱…如果没反应，点「复制内容」后发送到 ' + EMAIL);
-    try {
-      window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('圆滚滚夺宝 意见反馈') + '&body=' + encodeURIComponent(t);
-    } catch (e) {}
+    if (sendBtn.disabled) return;
+    sendBtn.disabled = true;
+    sendBtn.textContent = '发送中…';
+    setMsg('正在发送…');
+    fetch('https://sendm8.com/f/' + EMAIL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ message: t, source: '圆滚滚夺宝 网页版' })
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      if (r && r.ok) {
+        ta.value = '';
+        if (r.pending === 'confirmation') setMsg('已提交！第一次使用请到 163 邮箱点一下确认链接，确认后以后点发送就直接到邮箱了。');
+        else setMsg('已发送，谢谢你的意见！');
+      } else {
+        setMsg((r && r.error && r.error.message) || '发送失败，请稍后再试，或点「复制内容」发到 ' + EMAIL);
+      }
+    }).catch(function () {
+      setMsg('网络不太行，发送失败。请稍后再试，或点「复制内容」发到 ' + EMAIL);
+    }).then(function () {
+      sendBtn.disabled = false;
+      sendBtn.textContent = '发送';
+    });
   });
   function fallbackCopy(t, done) {
     try {
@@ -497,7 +516,7 @@ try {
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12 }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
-    .replace('"HYT.v5.0"', '"HYT.v5.3"')
+    .replace('"HYT.v5.0"', '"HYT.v5.4"')
     .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const ml = (LEVELS[levelIdx] && LEVELS[levelIdx].lives) || 3;\n    const stars = ml <= 2 ? (hits >= 3 ? 1 : lives >= ml ? 3 : 2) : lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
     .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
