@@ -246,10 +246,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v6.5</div>
+<div id="ver">HYT.v6.6</div>
 <div id="notice">
   <div class="ncard">
-    <h2>HYT.v6.5 更新公告</h2>
+    <h2>HYT.v6.6 更新公告</h2>
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
@@ -264,8 +264,9 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       <li><b>意见箱</b>：菜单里新增 ✉️ 意见箱，写完点「发送」直接提交到 hyt_111126@163.com。</li>
       <li><b>特殊关</b>：集满 20 颗星解锁「金蛋大盗」——地图里 3 颗金蛋，一次最多只能拿一颗，要带回金圈放回才算数；拿着金蛋时金圈位置会持续高亮显示，每放回一次金圈还会换位置；被红球撞到掉命时，手里的金蛋会掉在死亡位置；输入密钥也可直接解锁这个特殊关；拿着金蛋时全图红球都会追你并加速到主角速度的 0.88 倍（屏幕抖动泛红加重），放回第 1 个金蛋会新生成 2 只红球，放回第 2 个会新生成 3 只。</li>
       <li><b>无尽模式</b>：不标关卡序号，红心可无限叠加、没有血量上限；金币一波接一波，每 80 秒新投放 1 只红球；迷宫每 126 秒变化一次，HUD 显示换图倒计时，看你能撑多久。</li>
+      <li><b>无尽模式换图</b>：迷宫每 126 秒重排时，玩家位置保持不变（不再送回起点），只更换墙壁、金币、道具和红球的位置。</li>
       <li><b>修复</b>：修复网页版连续踩两次红球时画面卡死的问题（补回缺失的重生函数，踩第二下会把红球弹走重生）。</li>
-      <li><b>版本号</b>：升级为 HYT.v6.5。</li>
+      <li><b>版本号</b>：升级为 HYT.v6.6。</li>
     </ul>
     <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
   </div>
@@ -526,7 +527,7 @@ try {
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12 }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
-    .replace('"HYT.v5.0"', '"HYT.v6.5"')
+    .replace('"HYT.v5.0"', '"HYT.v6.6"')
     .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const ml = (LEVELS[levelIdx] && LEVELS[levelIdx].lives) || 3;\n    const stars = ml <= 2 ? (hits >= 3 ? 1 : lives >= ml ? 3 : 2) : lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
     .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
@@ -679,14 +680,13 @@ try {
       const m = arena.maze;
       if (!m) return;
       const used = new Set();
-      const sr = Math.floor((arena.startZ - m.oz) / m.CELL);
-      const sc = Math.floor((arena.startX - m.ox) / m.CELL);
+      // 玩家位置不变：新迷宫里如果玩家被新墙压住，只把玩家推开一点，不送回起点
+      const pr = resolve(player.x, player.z, 0.5);
+      player.x = pr.x;
+      player.z = pr.z;
+      const sr = Math.max(0, Math.min(m.N - 1, Math.floor((player.z - m.oz) / m.CELL)));
+      const sc = Math.max(0, Math.min(m.N - 1, Math.floor((player.x - m.ox) / m.CELL)));
       used.add(sr * 100 + sc);
-      player.x = arena.startX;
-      player.z = arena.startZ;
-      player.y = 0.5;
-      player.vy = 0;
-      player.grounded = true;
       for (const o of arena.orbs) {
         if (o.taken) continue;
         const p = randomMazeCellFar(12, used);
@@ -717,7 +717,7 @@ try {
 
     const respawnEnemy = (e) => {`)
     .replace("    let elapsed = 0;", "    let elapsed = 0;\n    let nextMaze = 126;")
-    .replace("      elapsed += dt;", "      elapsed += dt;\n      if (level.endless && arena.maze && elapsed >= nextMaze) {\n        nextMaze += 126;\n        rebuildMaze();\n        reshuffleMaze();\n        setBanner('🧱 迷宫变化！重新找路！');\n        if (bannerTimer.current) clearTimeout(bannerTimer.current);\n        bannerTimer.current = setTimeout(() => setBanner(''), 2400);\n        beep(660, 0.2, 'square', 0.08);\n      }")
+    .replace("      elapsed += dt;", "      elapsed += dt;\n      if (level.endless && arena.maze && elapsed >= nextMaze) {\n        nextMaze += 126;\n        rebuildMaze();\n        reshuffleMaze();\n        setBanner('🧱 迷宫变化！位置不变，重新找路！');\n        if (bannerTimer.current) clearTimeout(bannerTimer.current);\n        bannerTimer.current = setTimeout(() => setBanner(''), 2400);\n        beep(660, 0.2, 'square', 0.08);\n      }")
     .replace("        for (let t = 0; t < 80; t++) {\n          x = (Math.random() * 2 - 1) * (half - 2);\n          z = (Math.random() * 2 - 1) * (half - 2);\n          if (Math.hypot(x - player.x, z - player.z) < 6) continue;\n          const rr = resolve(x, z, 0.5);\n          if (Math.abs(rr.x - x) > 0.05 || Math.abs(rr.z - z) > 0.05) continue;\n          if (arena.orbs.some((o) => !o.taken && Math.hypot(o.x - x, o.z - z) < 2)) continue;\n          ok = true;\n          break;\n        }", "        const mm = arena.maze;\n        for (let t = 0; t < 80; t++) {\n          if (mm) {\n            const r = Math.floor(Math.random() * mm.N);\n            const c = Math.floor(Math.random() * mm.N);\n            x = mm.ox + (c + 0.5) * mm.CELL;\n            z = mm.oz + (r + 0.5) * mm.CELL;\n          } else {\n            x = (Math.random() * 2 - 1) * (half - 2);\n            z = (Math.random() * 2 - 1) * (half - 2);\n          }\n          if (Math.hypot(x - player.x, z - player.z) < 6) continue;\n          if (!mm) {\n            const rr = resolve(x, z, 0.5);\n            if (Math.abs(rr.x - x) > 0.05 || Math.abs(rr.z - z) > 0.05) continue;\n          }\n          if (arena.orbs.some((o) => !o.taken && Math.hypot(o.x - x, o.z - z) < 2)) continue;\n          ok = true;\n          break;\n        }")
     .replace("          carried,\n          arrow: arrowDeg,", "          carried,\n          mazeNext: level.endless && arena.maze ? Math.max(0, nextMaze - elapsed) : 0,\n          arrow: arrowDeg,")
     .replace("hud.carried > 0 && React.createElement('span', { className: \"buff\",}, \"🥚×\", hud.carried)", "hud.carried > 0 && React.createElement('span', { className: \"buff\",}, \"🥚×\", hud.carried), hud.mazeNext > 0 && React.createElement('span', { className: \"buff\",}, \"🧱\", Math.ceil(hud.mazeNext))")
