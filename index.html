@@ -246,10 +246,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v5.7</div>
+<div id="ver">HYT.v5.8</div>
 <div id="notice">
   <div class="ncard">
-    <h2>HYT.v5.7 更新公告</h2>
+    <h2>HYT.v5.8 更新公告</h2>
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
@@ -263,8 +263,8 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       <li><b>全屏</b>：手机浏览器不支持网页全屏时，会提示用「添加到主屏幕」全屏玩。</li>
       <li><b>意见箱</b>：菜单里新增 ✉️ 意见箱，写完点「发送」直接提交到 hyt_111126@163.com。</li>
       <li><b>特殊关</b>：集满 20 颗星解锁「金蛋大盗」——地图里 3 颗金蛋，拿到后要带回起点金圈才算数；拿着金蛋时红球疯追、屏幕抖动和泛红加重。</li>
-      <li><b>无尽模式</b>：新增「无尽模式」——不标关卡序号，红心可无限叠加、没有血量上限；金币一波接一波，红球越刷越多，看你能撑多久。</li>
-      <li><b>版本号</b>：升级为 HYT.v5.7。</li>
+      <li><b>无尽模式</b>：不标关卡序号，红心可无限叠加、没有血量上限；金币一波接一波，红球越刷越多；迷宫每 126 秒变化一次，HUD 显示换图倒计时，看你能撑多久。</li>
+      <li><b>版本号</b>：升级为 HYT.v5.8。</li>
     </ul>
     <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
   </div>
@@ -525,7 +525,7 @@ try {
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12 }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
-    .replace('"HYT.v5.0"', '"HYT.v5.7"')
+    .replace('"HYT.v5.0"', '"HYT.v5.8"')
     .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const ml = (LEVELS[levelIdx] && LEVELS[levelIdx].lives) || 3;\n    const stars = ml <= 2 ? (hits >= 3 ? 1 : lives >= ml ? 3 : 2) : lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
     .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
@@ -602,6 +602,126 @@ try {
     .replace("        let arrowDeg = 0;\n        if (near) {", "        if (level.special === 'golden' && carried > 0) {\n          near = { x: arena.startX, z: arena.startZ };\n        }\n        let arrowDeg = 0;\n        if (near) {")
     .split("coinVisionT: 0, eggRage: 0, arrow: 0 }").join("coinVisionT: 0, eggRage: 0, carried: 0, arrow: 0 }")
     .split("const es = Math.min(PLAYER_SPEED * 0.86, e.spd * rage * tierBoost * (eggRage > 0 ? 1.18 : 1)) * dt;").join("const es = Math.min(PLAYER_SPEED * 0.86, e.spd * rage * tierBoost * (carried > 0 ? 1.18 : 1)) * dt;")
+
+    .replace("  { name: '无尽模式', orbs: 6, enemies: 5, spdMin: 0.5, spdMax: 0.58, pillars: 22, extraGap: 11, endless: true },", "  { name: '无尽模式', maze: 17, orbs: 6, enemies: 5, spdMin: 0.5, spdMax: 0.58, extras: 3, extraGap: 11, endless: true },")
+    .replace("    if (idx === 13) setBanner('♾️ 无尽模式：金币拿不完，红球越来越多，活下去！');", "    if (idx === 13) setBanner('♾️ 无尽模式：迷宫每 126 秒变一次，红心无上限，活下去！');")
+    .replace("    const boxGeo = new THREE.BoxGeometry(1, 1, 1);\n    if (arena.maze) {\n      const n = arena.blocks.length;\n      const imBody = new THREE.InstancedMesh(boxGeo, matWall, n);\n      const imTop = new THREE.InstancedMesh(boxGeo, matWallTop, n);", "    const boxGeo = new THREE.BoxGeometry(1, 1, 1);\n    let mazeBody = null;\n    let mazeTop = null;\n    if (arena.maze) {\n      const n = arena.blocks.length;\n      mazeBody = new THREE.InstancedMesh(boxGeo, matWall, n);\n      mazeTop = new THREE.InstancedMesh(boxGeo, matWallTop, n);\n      const imBody = mazeBody;\n      const imTop = mazeTop;")
+    .replace("    const respawnEnemy = (e) => {", `    // 无尽模式：重排迷宫（每 126 秒触发一次）
+    const rebuildMaze = () => {
+      const m = arena.maze;
+      if (!m) return;
+      const N = m.N;
+      const CELL = m.CELL;
+      const T = 0.5;
+      const rnd = mulberry32((Math.random() * 0xffffffff) >>> 0);
+      const g = genMaze(N, rnd);
+      m.openE = g.openE;
+      m.openS = g.openS;
+      const ox = m.ox;
+      const oz = m.oz;
+      const blocks = [];
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const cx = ox + (c + 0.5) * CELL;
+          const cz = oz + (r + 0.5) * CELL;
+          if (r === 0) blocks.push({ x: cx, z: oz, hx: CELL / 2 + T / 2, hz: T / 2 });
+          if (c === 0) blocks.push({ x: ox, z: cz, hx: T / 2, hz: CELL / 2 + T / 2 });
+          if (c === N - 1 || !m.openE[r][c]) blocks.push({ x: ox + (c + 1) * CELL, z: cz, hx: T / 2, hz: CELL / 2 + T / 2 });
+          if (r === N - 1 || !m.openS[r][c]) blocks.push({ x: cx, z: oz + (r + 1) * CELL, hx: CELL / 2 + T / 2, hz: T / 2 });
+        }
+      }
+      arena.blocks = blocks;
+      if (mazeBody && mazeTop) {
+        blocks.forEach((b, i) => {
+          place(mazeBody, i, b.x, 3.0, b.z, b.hx * 2, 6.0, b.hz * 2);
+          place(mazeTop, i, b.x, 6.1, b.z, b.hx * 2 + 0.08, 0.24, b.hz * 2 + 0.08);
+        });
+        mazeBody.instanceMatrix.needsUpdate = true;
+        mazeTop.instanceMatrix.needsUpdate = true;
+      }
+      blockGrid.clear();
+      for (const b of blocks) {
+        const x0 = Math.floor((b.x - b.hx) / GCELL);
+        const x1 = Math.floor((b.x + b.hx) / GCELL);
+        const z0 = Math.floor((b.z - b.hz) / GCELL);
+        const z1 = Math.floor((b.z + b.hz) / GCELL);
+        for (let gx = x0; gx <= x1; gx++) {
+          for (let gz = z0; gz <= z1; gz++) {
+            const k = gx * 10007 + gz;
+            let list = blockGrid.get(k);
+            if (!list) { list = []; blockGrid.set(k, list); }
+            list.push(b);
+          }
+        }
+      }
+      mazeDist = null;
+      mazeRefresh = -1;
+    };
+
+    const randomMazeCellFar = (minDist, used) => {
+      const m = arena.maze;
+      if (!m) return null;
+      for (let t = 0; t < 160; t++) {
+        const r = Math.floor(Math.random() * m.N);
+        const c = Math.floor(Math.random() * m.N);
+        if (used.has(r * 100 + c)) continue;
+        const x = m.ox + (c + 0.5) * m.CELL;
+        const z = m.oz + (r + 0.5) * m.CELL;
+        if (Math.hypot(x - player.x, z - player.z) < minDist) continue;
+        used.add(r * 100 + c);
+        return { x, z };
+      }
+      return null;
+    };
+
+    const reshuffleMaze = () => {
+      const m = arena.maze;
+      if (!m) return;
+      const used = new Set();
+      const sr = Math.floor((arena.startZ - m.oz) / m.CELL);
+      const sc = Math.floor((arena.startX - m.ox) / m.CELL);
+      used.add(sr * 100 + sc);
+      player.x = arena.startX;
+      player.z = arena.startZ;
+      player.y = 0.5;
+      player.vy = 0;
+      player.grounded = true;
+      for (const o of arena.orbs) {
+        if (o.taken) continue;
+        const p = randomMazeCellFar(12, used);
+        if (p) { o.x = p.x; o.z = p.z; }
+      }
+      for (const it of arena.items) {
+        if (it.taken) continue;
+        const p = randomMazeCellFar(12, used);
+        if (p) {
+          it.x = p.x;
+          it.z = p.z;
+          if (it.mesh) { it.mesh.position.x = p.x; it.mesh.position.z = p.z; }
+        }
+      }
+      for (const e of arena.enemies) {
+        const p = randomMazeCellFar(24, used);
+        if (p) { e.x = p.x; e.z = p.z; }
+        e.y = 0.5;
+        e.vy = 0;
+        e.grounded = true;
+        e.stun = 0;
+        e.wanderT = 0;
+        e.wx = undefined;
+        e.wz = undefined;
+        if (e.mesh) e.mesh.position.set(e.x, 0.5, e.z);
+      }
+    };
+
+    const respawnEnemy = (e) => {`)
+    .replace("    let elapsed = 0;", "    let elapsed = 0;\n    let nextMaze = 126;")
+    .replace("      elapsed += dt;", "      elapsed += dt;\n      if (level.endless && arena.maze && elapsed >= nextMaze) {\n        nextMaze += 126;\n        rebuildMaze();\n        reshuffleMaze();\n        setBanner('🧱 迷宫变化！重新找路！');\n        if (bannerTimer.current) clearTimeout(bannerTimer.current);\n        bannerTimer.current = setTimeout(() => setBanner(''), 2400);\n        beep(660, 0.2, 'square', 0.08);\n      }")
+    .replace("        for (let t = 0; t < 80; t++) {\n          x = (Math.random() * 2 - 1) * (half - 2);\n          z = (Math.random() * 2 - 1) * (half - 2);\n          if (Math.hypot(x - player.x, z - player.z) < 6) continue;\n          const rr = resolve(x, z, 0.5);\n          if (Math.abs(rr.x - x) > 0.05 || Math.abs(rr.z - z) > 0.05) continue;\n          if (arena.orbs.some((o) => !o.taken && Math.hypot(o.x - x, o.z - z) < 2)) continue;\n          ok = true;\n          break;\n        }", "        const mm = arena.maze;\n        for (let t = 0; t < 80; t++) {\n          if (mm) {\n            const r = Math.floor(Math.random() * mm.N);\n            const c = Math.floor(Math.random() * mm.N);\n            x = mm.ox + (c + 0.5) * mm.CELL;\n            z = mm.oz + (r + 0.5) * mm.CELL;\n          } else {\n            x = (Math.random() * 2 - 1) * (half - 2);\n            z = (Math.random() * 2 - 1) * (half - 2);\n          }\n          if (Math.hypot(x - player.x, z - player.z) < 6) continue;\n          if (!mm) {\n            const rr = resolve(x, z, 0.5);\n            if (Math.abs(rr.x - x) > 0.05 || Math.abs(rr.z - z) > 0.05) continue;\n          }\n          if (arena.orbs.some((o) => !o.taken && Math.hypot(o.x - x, o.z - z) < 2)) continue;\n          ok = true;\n          break;\n        }")
+    .replace("          carried,\n          arrow: arrowDeg,", "          carried,\n          mazeNext: level.endless && arena.maze ? Math.max(0, nextMaze - elapsed) : 0,\n          arrow: arrowDeg,")
+    .replace("hud.carried > 0 && React.createElement('span', { className: \"buff\",}, \"🥚×\", hud.carried)", "hud.carried > 0 && React.createElement('span', { className: \"buff\",}, \"🥚×\", hud.carried), hud.mazeNext > 0 && React.createElement('span', { className: \"buff\",}, \"🧱\", Math.ceil(hud.mazeNext))")
+    .replace("还有无尽模式", "还有迷宫每 126 秒变一次的无尽模式")
+    .split("carried: 0, arrow: 0 }").join("carried: 0, mazeNext: 0, arrow: 0 }")
     .replace("👁️透视红球 🦘超级跳", "👁️透视红球 🦘超级跳 🔍透视金币");
 } catch (e) {}
 const st = document.createElement('style');
