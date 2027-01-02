@@ -246,10 +246,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v6.4</div>
+<div id="ver">HYT.v6.5</div>
 <div id="notice">
   <div class="ncard">
-    <h2>HYT.v6.4 更新公告</h2>
+    <h2>HYT.v6.5 更新公告</h2>
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
@@ -264,7 +264,8 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       <li><b>意见箱</b>：菜单里新增 ✉️ 意见箱，写完点「发送」直接提交到 hyt_111126@163.com。</li>
       <li><b>特殊关</b>：集满 20 颗星解锁「金蛋大盗」——地图里 3 颗金蛋，一次最多只能拿一颗，要带回金圈放回才算数；拿着金蛋时金圈位置会持续高亮显示，每放回一次金圈还会换位置；被红球撞到掉命时，手里的金蛋会掉在死亡位置；输入密钥也可直接解锁这个特殊关；拿着金蛋时全图红球都会追你并加速到主角速度的 0.88 倍（屏幕抖动泛红加重），放回第 1 个金蛋会新生成 2 只红球，放回第 2 个会新生成 3 只。</li>
       <li><b>无尽模式</b>：不标关卡序号，红心可无限叠加、没有血量上限；金币一波接一波，每 80 秒新投放 1 只红球；迷宫每 126 秒变化一次，HUD 显示换图倒计时，看你能撑多久。</li>
-      <li><b>版本号</b>：升级为 HYT.v6.4。</li>
+      <li><b>修复</b>：修复网页版连续踩两次红球时画面卡死的问题（补回缺失的重生函数，踩第二下会把红球弹走重生）。</li>
+      <li><b>版本号</b>：升级为 HYT.v6.5。</li>
     </ul>
     <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
   </div>
@@ -525,12 +526,12 @@ try {
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12 }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
-    .replace('"HYT.v5.0"', '"HYT.v6.4"')
+    .replace('"HYT.v5.0"', '"HYT.v6.5"')
     .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const ml = (LEVELS[levelIdx] && LEVELS[levelIdx].lives) || 3;\n    const stars = ml <= 2 ? (hits >= 3 ? 1 : lives >= ml ? 3 : 2) : lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
     .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
     .replace("      // orbs\n      for (let i = 0; i < arena.orbs.length; i++) {", "      if (arena.maze) {\n        let __n16 = 0, __n8 = 0;\n        for (const __e of arena.enemies) {\n          const __d = Math.hypot(player.x - __e.x, player.z - __e.z);\n          if (__d < 16) __n16++;\n          if (__d < 8) __n8++;\n        }\n        let __rt = 0, __st = 0;\n        if (__n16 > 0) {\n          __rt = 0.16 + Math.min(0.16, (__n16 - 1) * 0.03);\n          __st = 0.012 + Math.min(0.035, (__n16 - 1) * 0.006);\n        }\n        if (__n8 > 0) {\n          __rt = 0.36 + Math.min(0.22, (__n8 - 1) * 0.05);\n          __st += 0.016 + Math.min(0.04, (__n8 - 1) * 0.008);\n        }\n        if (carried > 0) { __rt = Math.max(__rt, 0.52 + Math.min(0.12, (carried - 1) * 0.06)); __st = Math.max(__st, 0.034 + Math.min(0.02, (carried - 1) * 0.01)); }\n        __dv += (__rt - __dv) * Math.min(1, dt * 6);\n        __dk += (__st - __dk) * Math.min(1, dt * 8);\n      } else {\n        __dv += (0 - __dv) * Math.min(1, dt * 6);\n        __dk += (0 - __dk) * Math.min(1, dt * 8);\n      }\n      if (__vig) __vig.style.opacity = (__dv * (0.88 + 0.12 * Math.sin(elapsed * 9))).toFixed(3);\n      // orbs\n      for (let i = 0; i < arena.orbs.length; i++) {")
-    .replace("      if (shake > 0) {", "      if (__dk > 0.0005) {\n        camera.position.x += Math.sin(elapsed * 62) * __dk;\n        camera.position.y += Math.cos(elapsed * 53) * __dk * 0.8;\n      }\n      if (shake > 0) {")
+    .replace("      if (shake > 0) {", "      if (__dk > 0.0005) {\n        camera.position.x += Math.sin(elapsed * 62) * __dk;\n        camera.position.y += Math.cos(elapsed * 53) * __dk * 0.8;\n        }\n      if (shake > 0) {")
     .split("['heart', 'shield', 'magnet', 'speed', 'vision', 'superjump', 'shield', 'magnet', 'speed', 'vision', 'superjump']").join("['heart', 'shield', 'magnet', 'speed', 'vision', 'coinvision', 'superjump', 'shield', 'magnet', 'speed', 'vision', 'superjump']")
     .replace("superjump: new THREE.ConeGeometry(0.34, 0.56, 14),\n    };", "superjump: new THREE.ConeGeometry(0.34, 0.56, 14),\n      coinvision: new THREE.TorusGeometry(0.3, 0.09, 10, 18),\n    };")
     .replace("superjump: new THREE.MeshLambertMaterial({ color: 0xff7a2f, emissive: 0x552200 }),\n    };", "superjump: new THREE.MeshLambertMaterial({ color: 0xff7a2f, emissive: 0x552200 }),\n      coinvision: new THREE.MeshLambertMaterial({ color: 0x7dffe0, emissive: 0x0a5548 }),\n    };")
@@ -825,16 +826,21 @@ try {
       // timed item respawn
       itemSpawnT -= dt;`)
     .replace(`          near = { x: arena.startX, z: arena.startZ };`, `          near = { x: dropX, z: dropZ };`)
+
     .replace("        if (Math.hypot(player.x - o.x, player.z - o.z) < (o.golden ? 1.55 : 1.05) && player.y < 1.9) {", "        if (Math.hypot(player.x - o.x, player.z - o.z) < (o.golden ? 1.55 : 1.05) && player.y < 1.9 && !(o.golden && carried > 0)) {")
     .replace("setBanner(carried > 1 ? '🥚 又拿到一颗金蛋！带回起点金圈才算数！' : '🥚 拿到金蛋！带回起点金圈才算数！');", "setBanner('🥚 拿到金蛋！带回金圈才算数（一次只能拿一颗）！');")
+
     .replace("    let spawnT = 7;", "    let spawnT = level.endless ? 80 : 7;")
     .replace("        spawnT = level.endless ? Math.max(5, 11 - Math.floor(elapsed / 25)) : tier >= 2 ? 9 : (_nullishCoalesce(level.extraGap, () => ( 14)));", "        spawnT = level.endless ? 80 : tier >= 2 ? 9 : (_nullishCoalesce(level.extraGap, () => ( 14)));")
+
     .replace("    let carried = 0;", "    let carried = 0;\n    let carriedOrb = null;")
     .replace("          if (level.special === 'golden') {\n            carried += 1;", "          if (level.special === 'golden') {\n            carriedOrb = o;\n            carried += 1;")
     .replace("        orbsGot += carried;\n        score += 30 * carried;\n        carried = 0;", "        orbsGot += carried;\n        score += 30 * carried;\n        carried = 0;\n        carriedOrb = null;")
     .replace("          player.inv = 1.8;\n          const spot = randomFreeSpot(6.5, 8);", "          player.inv = 1.8;\n          if (level.special === 'golden' && carried > 0) {\n            if (carriedOrb) {\n              carriedOrb.taken = false;\n              carriedOrb.x = player.x;\n              carriedOrb.z = player.z;\n              if (carriedOrb.mesh) {\n                carriedOrb.mesh.visible = true;\n                carriedOrb.mesh.position.set(player.x, 1.15, player.z);\n              }\n              if (carriedOrb.marker) carriedOrb.marker.visible = false;\n              carriedOrb = null;\n            }\n            carried = 0;\n            setBanner('💥 被撞了！金蛋掉在原地，快去捡回来！');\n            if (bannerTimer.current) clearTimeout(bannerTimer.current);\n            bannerTimer.current = setTimeout(() => setBanner(''), 1700);\n          }\n          const spot = randomFreeSpot(6.5, 8);")
+
     .replace("              const locked = lv.endless ? false : lv.special ? Object.keys(save.best).reduce((s, k) => s + (LEVELS[k] && !LEVELS[k].special ? ((save.best[k] && save.best[k].stars) || 0) : 0), 0) < (lv.needStars || 20) : i > save.unlocked;", "              const locked = lv.endless ? false : lv.special ? (Object.keys(save.best).reduce((s, k) => s + (LEVELS[k] && !LEVELS[k].special ? ((save.best[k] && save.best[k].stars) || 0) : 0), 0) < (lv.needStars || 20) && save.unlocked < LEVELS.length - 1) : i > save.unlocked;")
     .replace("setKeyMsg('✅ 密钥正确，已解锁全部关卡');", "setKeyMsg('✅ 密钥正确，已解锁全部关卡（含特殊关）');")
+
     .replace("    const reshuffleMaze = () => {", "    const spawnGoldEnemy = () => {\n      if (arena.enemies.length >= 32) return;\n      const p = randomMazeCellFar(20, new Set());\n      if (!p) return;\n      const m = new THREE.Mesh(enemyGeo, matRed);\n      m.position.set(p.x, 0.5, p.z);\n      const mk = new THREE.Mesh(enemyGeo, matXray);\n      mk.scale.set(1.35, 1.35, 1.35);\n      mk.position.set(p.x, 0.5, p.z);\n      mk.renderOrder = 999;\n      mk.visible = false;\n      scene.add(m, mk);\n      const rf = level.spdMin + Math.random() * (level.spdMax - level.spdMin);\n      arena.enemies.push({ x: p.x, z: p.z, stun: 0, kind: 'chaser', vx: 0, vz: 0, spd: PLAYER_SPEED * Math.max(0.4, Math.min(0.8, rf)), mesh: m, marker: mk, y: 0.5, vy: 0, grounded: true, jumpCd: 1.5 });\n    };\n\n    const reshuffleMaze = () => {")
     .replace("        setBanner('✅ 金蛋入账 ' + orbsGot + '/' + arena.orbs.length + '！金圈换位置了！');\n        if (bannerTimer.current) clearTimeout(bannerTimer.current);\n        bannerTimer.current = setTimeout(() => setBanner(''), 1800);", "        let addN = 0;\n        if (orbsGot === 1) addN = 2;\n        else if (orbsGot === 2) addN = 3;\n        for (let k = 0; k < addN; k++) spawnGoldEnemy();\n        setBanner('✅ 金蛋入账 ' + orbsGot + '/' + arena.orbs.length + '！' + (addN > 0 ? '新来了 ' + addN + ' 只红球！' : '') + '金圈换位置了！');\n        if (bannerTimer.current) clearTimeout(bannerTimer.current);\n        bannerTimer.current = setTimeout(() => setBanner(''), 2000);")
     .split("const es = Math.min(PLAYER_SPEED * 0.86, e.spd * rage * tierBoost * (carried > 0 ? 1.18 : 1)) * dt;").join("const es = (carried > 0 ? PLAYER_SPEED * 0.88 : Math.min(PLAYER_SPEED * 0.86, e.spd * rage * tierBoost)) * dt;")
