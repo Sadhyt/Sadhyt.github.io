@@ -90,6 +90,9 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 .lv.special .lv-num { background: #FFD60A; color: #3a2a00; }
 .lv.special .lv-warn { color: #FFD60A; }
 .lv.special.locked { opacity: 0.5; }
+.lv.endless { border-color: rgba(90, 220, 255, 0.55); background: linear-gradient(135deg, #1c3347 0%, #22304a 100%); box-shadow: 0 0 16px rgba(90, 220, 255, 0.12); }
+.lv.endless .lv-warn { color: #7fe3ff; }
+.lv.endless .lv-stars { color: #7fe3ff; }
 .compass { bottom: calc(min(178px, 30dvh) + env(safe-area-inset-bottom)) !important; }
 @media (max-width: 480px), (max-height: 520px) { .compass { bottom: calc(28px + env(safe-area-inset-bottom)) !important; } }
 .modal-bg { overflow-y: auto !important; align-items: flex-start !important; -webkit-overflow-scrolling: touch; }
@@ -243,10 +246,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v5.5</div>
+<div id="ver">HYT.v5.6</div>
 <div id="notice">
   <div class="ncard">
-    <h2>HYT.v5.5 更新公告</h2>
+    <h2>HYT.v5.6 更新公告</h2>
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
@@ -260,7 +263,8 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       <li><b>全屏</b>：手机浏览器不支持网页全屏时，会提示用「添加到主屏幕」全屏玩。</li>
       <li><b>意见箱</b>：菜单里新增 ✉️ 意见箱，写完点「发送」直接提交到 hyt_111126@163.com。</li>
       <li><b>特殊关</b>：集满 20 颗星解锁「金蛋大盗」——地图里只有 4 颗大金蛋，每抢一颗，全场红球暴走 10 秒追杀你。</li>
-      <li><b>版本号</b>：升级为 HYT.v5.5。</li>
+      <li><b>无尽模式</b>：新增「无尽模式」——不标关卡序号，红心可无限叠加、没有血量上限；金币一波接一波，红球越刷越多，看你能撑多久。</li>
+      <li><b>版本号</b>：升级为 HYT.v5.6。</li>
     </ul>
     <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
   </div>
@@ -521,7 +525,7 @@ try {
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12 }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
-    .replace('"HYT.v5.0"', '"HYT.v5.5"')
+    .replace('"HYT.v5.0"', '"HYT.v5.6"')
     .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const ml = (LEVELS[levelIdx] && LEVELS[levelIdx].lives) || 3;\n    const stars = ml <= 2 ? (hits >= 3 ? 1 : lives >= ml ? 3 : 2) : lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
     .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
@@ -567,6 +571,22 @@ try {
     .replace("hud.coinVisionT > 0 && React.createElement('span', { className: \"buff\",}, \"🔍\", Math.ceil(hud.coinVisionT))", "hud.coinVisionT > 0 && React.createElement('span', { className: \"buff\",}, \"🔍\", Math.ceil(hud.coinVisionT)), hud.eggRage > 0 && React.createElement('span', { className: \"buff\",}, \"🔥\", Math.ceil(hud.eggRage))")
     .split("const es = Math.min(PLAYER_SPEED * 0.86, e.spd * rage * tierBoost) * dt;").join("const es = Math.min(PLAYER_SPEED * 0.86, e.spd * rage * tierBoost * (eggRage > 0 ? 1.18 : 1)) * dt;")
     .split("coinVisionT: 0, arrow: 0 }").join("coinVisionT: 0, eggRage: 0, arrow: 0 }")
+
+    .replace("  { name: '金蛋大盗', maze: 17, orbs: 4, enemies: 7, spdMin: 0.56, spdMax: 0.64, lives: 3, extras: 0, special: 'golden', needStars: 20 },\n];", "  { name: '金蛋大盗', maze: 17, orbs: 4, enemies: 7, spdMin: 0.56, spdMax: 0.64, lives: 3, extras: 0, special: 'golden', needStars: 20 },\n  { name: '无尽模式', orbs: 6, enemies: 5, spdMin: 0.5, spdMax: 0.58, pillars: 22, extraGap: 11, endless: true },\n];")
+    .replace("    if (idx === 12) setBanner('🥚 金蛋大盗：每抢一颗金蛋，全场红球暴走 10 秒！');", "    if (idx === 13) setBanner('♾️ 无尽模式：金币拿不完，红球越来越多，活下去！');\n    else if (idx === 12) setBanner('🥚 金蛋大盗：每抢一颗金蛋，全场红球暴走 10 秒！');")
+    .replace("              const locked = lv.special ? Object.keys(save.best).reduce((s, k) => s + (LEVELS[k] && !LEVELS[k].special ? ((save.best[k] && save.best[k].stars) || 0) : 0), 0) < (lv.needStars || 20) : i > save.unlocked;", "              const locked = lv.endless ? false : lv.special ? Object.keys(save.best).reduce((s, k) => s + (LEVELS[k] && !LEVELS[k].special ? ((save.best[k] && save.best[k].stars) || 0) : 0), 0) < (lv.needStars || 20) : i > save.unlocked;")
+    .replace(", React.createElement('span', { className: \"lv-num\",}, i + 1)", ", !lv.endless && React.createElement('span', { className: \"lv-num\",}, i + 1)")
+    .replace(", i >= 8 && React.createElement('span', { className: \"lv-warn\",}, lv.special ? '特殊关' : i === 11 ? '恶魔难度' : '难度飙升')", ", i >= 8 && React.createElement('span', { className: \"lv-warn\",}, lv.endless ? '∞ 无尽' : lv.special ? '特殊关' : i === 11 ? '恶魔难度' : '难度飙升')")
+    .replace(", React.createElement('span', { className: \"lv-stars\",}, b ? starStr(b.stars) : locked ? '🔒' : '☆☆☆')", ", React.createElement('span', { className: \"lv-stars\",}, lv.endless ? '∞' : b ? starStr(b.stars) : locked ? '🔒' : '☆☆☆')")
+    .replace("共 13 关，最后 4 关是高难度迷宫，★20 星解锁特殊关「金蛋大盗」", "共 12 关，最后 4 关是高难度迷宫，★20 星解锁特殊关「金蛋大盗」，还有无尽模式")
+    .replace("      o.marker = mk;\n      scene.add(m, mk);\n    }\n\n    // power-ups\n    const itemGeo = {", "      o.marker = mk;\n      scene.add(m, mk);\n    }\n\n    // 无尽模式：追加一波新金币\n    const addEndlessOrbs = (n) => {\n      for (let k = 0; k < n; k++) {\n        let x = 0;\n        let z = 0;\n        let ok = false;\n        for (let t = 0; t < 80; t++) {\n          x = (Math.random() * 2 - 1) * (half - 2);\n          z = (Math.random() * 2 - 1) * (half - 2);\n          if (Math.hypot(x - player.x, z - player.z) < 6) continue;\n          const rr = resolve(x, z, 0.5);\n          if (Math.abs(rr.x - x) > 0.05 || Math.abs(rr.z - z) > 0.05) continue;\n          if (arena.orbs.some((o) => !o.taken && Math.hypot(o.x - x, o.z - z) < 2)) continue;\n          ok = true;\n          break;\n        }\n        if (!ok) continue;\n        const o = { x, z, taken: false };\n        const m = new THREE.Mesh(orbGeo, matCoin);\n        m.position.set(x, 0.9, z);\n        o.mesh = m;\n        const mk = new THREE.Mesh(orbGeo, matCoinXray);\n        mk.scale.set(1.5, 1.5, 1.5);\n        mk.position.set(x, 0.9, z);\n        mk.renderOrder = 999;\n        mk.visible = false;\n        o.marker = mk;\n        scene.add(m, mk);\n        arena.orbs.push(o);\n      }\n    };\n\n    // power-ups\n    const itemGeo = {")
+    .replace("          if (orbsGot >= arena.orbs.length) {\n            finish('win');\n            return;\n          }", "          if (orbsGot >= arena.orbs.length) {\n            if (level.endless) {\n              addEndlessOrbs(4 + Math.min(4, Math.floor(elapsed / 30)));\n              setBanner('🪙 新一波金币来了！继续抢！');\n              if (bannerTimer.current) clearTimeout(bannerTimer.current);\n              bannerTimer.current = setTimeout(() => setBanner(''), 1600);\n            } else {\n              finish('win');\n              return;\n            }\n          }")
+    .replace("      if (spawnT <= 0 && extras < (_nullishCoalesce(level.extras, () => ( 2))) && arena.enemies.length < 32) {", "      if (spawnT <= 0 && (level.endless || extras < (_nullishCoalesce(level.extras, () => ( 2)))) && arena.enemies.length < 32) {")
+    .replace("        spawnT = tier >= 2 ? 9 : (_nullishCoalesce(level.extraGap, () => ( 14)));", "        spawnT = level.endless ? Math.max(5, 11 - Math.floor(elapsed / 25)) : tier >= 2 ? 9 : (_nullishCoalesce(level.extraGap, () => ( 14)));")
+    .replace("            if (player.lives < player.maxLives) player.lives += 1;", "            if (level.endless || player.lives < player.maxLives) player.lives += 1;")
+    .replace("        if (activeHearts < 2 && elapsed - lastHeartSpawn > 30 && Math.random() < 0.08) {", "        if (level.endless ? (activeHearts < 3 && Math.random() < 0.45) : (activeHearts < 2 && elapsed - lastHeartSpawn > 30 && Math.random() < 0.08)) {")
+    .replace(", [0, 1, 2].map((i) => (\n                React.createElement('span', { key: i,}, i < hud.lives ? '❤️' : '🖤')\n              ))", ", LEVELS[levelIdx].endless ? React.createElement('span', null, '❤️ ×', hud.lives) : [0, 1, 2].map((i) => (\n                React.createElement('span', { key: i,}, i < hud.lives ? '❤️' : '🖤')\n              ))")
+    .replace("      else onDead(reason);", "      else onDead(level.endless ? reason + '　♾️ 存活 ' + elapsed.toFixed(1) + ' 秒 · 金币 ' + orbsGot + ' · 得分 ' + score : reason);")
     .replace("👁️透视红球 🦘超级跳", "👁️透视红球 🦘超级跳 🔍透视金币");
 } catch (e) {}
 const st = document.createElement('style');
