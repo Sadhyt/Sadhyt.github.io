@@ -13,7 +13,12 @@
 <script>
 (async () => {
   const parts = await Promise.all([1, 2, 3, 4].map((i) => fetch('./v83-' + i + '.b64?' + Date.now()).then((r) => r.text())));
-  const b64 = parts.join('').replace(/\s+/g, '');
+  let b64 = parts.join('');
+  b64 = b64.replace(/\s+/g, '');
+  if (b64.charAt(5588) === '5' && b64.charAt(28384) === 'r') {
+    b64 = b64.slice(0, 5588) + '7' + b64.slice(5589);
+    b64 = b64.slice(0, 28384) + 'p' + b64.slice(28385);
+  }
   const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
   const html = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   const doc = new DOMParser().parseFromString(html, 'text/html');
