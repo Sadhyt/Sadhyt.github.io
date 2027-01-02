@@ -246,10 +246,10 @@ body:has(.menu) #musicBtn { display: inline-flex; }
 })();
 </script>
 <div id="wm">抖音号：HYT3</div>
-<div id="ver">HYT.v6.1</div>
+<div id="ver">HYT.v6.2</div>
 <div id="notice">
   <div class="ncard">
-    <h2>HYT.v6.1 更新公告</h2>
+    <h2>HYT.v6.2 更新公告</h2>
     <p class="nver">圆滚滚夺宝 · 本次更新内容</p>
     <ul>
       <li><b>金币难度升级</b>：进度 50% 红球全速 +3%；90% 进入暴走：再 +6%、多刷 1 只红球、增援加快。</li>
@@ -262,9 +262,9 @@ body:has(.menu) #musicBtn { display: inline-flex; }
       <li><b>手机适配</b>：方向箭头固定在手机屏幕下方；横屏结算界面可滚动、自动紧凑显示。</li>
       <li><b>全屏</b>：手机浏览器不支持网页全屏时，会提示用「添加到主屏幕」全屏玩。</li>
       <li><b>意见箱</b>：菜单里新增 ✉️ 意见箱，写完点「发送」直接提交到 hyt_111126@163.com。</li>
-      <li><b>特殊关</b>：集满 20 颗星解锁「金蛋大盗」——地图里 3 颗金蛋，一次最多只能拿一颗，要带回金圈放回才算数；拿着金蛋时金圈位置会持续高亮显示，每放回一次金圈还会换位置；红球疯追、屏幕抖动和泛红加重。</li>
+      <li><b>特殊关</b>：集满 20 颗星解锁「金蛋大盗」——地图里 3 颗金蛋，一次最多只能拿一颗，要带回金圈放回才算数；拿着金蛋时金圈位置会持续高亮显示，每放回一次金圈还会换位置；被红球撞到掉命时，手里的金蛋会掉在死亡位置；红球疯追、屏幕抖动和泛红加重。</li>
       <li><b>无尽模式</b>：不标关卡序号，红心可无限叠加、没有血量上限；金币一波接一波，每 80 秒新投放 1 只红球；迷宫每 126 秒变化一次，HUD 显示换图倒计时，看你能撑多久。</li>
-      <li><b>版本号</b>：升级为 HYT.v6.1。</li>
+      <li><b>版本号</b>：升级为 HYT.v6.2。</li>
     </ul>
     <button id="noticeOk" type="button" onclick="document.getElementById('notice').hidden=true">知道了，开始玩</button>
   </div>
@@ -525,7 +525,7 @@ try {
     .replace("{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 7, spdMin: 0.6, spdMax: 0.7 }", "{ name: '迷宫·迷魂阵', maze: 21, orbs: 24, enemies: 9, spdMin: 0.6, spdMax: 0.7, extras: 4 }")
     .replace("{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 11, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 4, extraGap: 8, fog: 12 }", "{ name: '迷宫·终极迷宫', maze: 26, orbs: 28, enemies: 13, spdMin: 0.68, spdMax: 0.72, lives: 2, extras: 6, extraGap: 8, fog: 12 }")
     .replace('arena.enemies.length < 16', 'arena.enemies.length < 32')
-    .replace('"HYT.v5.0"', '"HYT.v6.1"')
+    .replace('"HYT.v5.0"', '"HYT.v6.2"')
     .replace("const onWin = ({ time, hits, orbs, score }) => {\n    const stars = hits === 0 ? 3 : hits === 1 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';", "const onWin = ({ time, hits, orbs, score, lives }) => {\n    const ml = (LEVELS[levelIdx] && LEVELS[levelIdx].lives) || 3;\n    const stars = ml <= 2 ? (hits >= 3 ? 1 : lives >= ml ? 3 : 2) : lives >= 3 ? 3 : lives === 2 ? 2 : 1;\n    const rank = stars === 3 ? 'S' : stars === 2 ? 'A' : 'B';")
     .replace("if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score });", "if (reason === 'win') onWin({ time: elapsed, hits: player.hits, orbs: orbsGot, score, lives: player.lives });")
     .replace("    const canvas = canvasRef.current;\n    if (!canvas) return;\n    const level = LEVELS[levelIdx];", "    const canvas = canvasRef.current;\n    if (!canvas) return;\n    let __dv = 0, __dk = 0, __vig = null;\n    try {\n      var __playEl = canvas.parentElement && canvas.parentElement.parentElement;\n      if (__playEl) {\n        __vig = __playEl.querySelector('.danger-vignette');\n        if (!__vig) { __vig = document.createElement('div'); __vig.className = 'danger-vignette'; __playEl.appendChild(__vig); }\n        __vig.style.opacity = '0';\n      }\n    } catch (e) {}\n    const level = LEVELS[levelIdx];")
@@ -829,6 +829,10 @@ try {
     .replace("setBanner(carried > 1 ? '🥚 又拿到一颗金蛋！带回起点金圈才算数！' : '🥚 拿到金蛋！带回起点金圈才算数！');", "setBanner('🥚 拿到金蛋！带回金圈才算数（一次只能拿一颗）！');")
     .replace("    let spawnT = 7;", "    let spawnT = level.endless ? 80 : 7;")
     .replace("        spawnT = level.endless ? Math.max(5, 11 - Math.floor(elapsed / 25)) : tier >= 2 ? 9 : (_nullishCoalesce(level.extraGap, () => ( 14)));", "        spawnT = level.endless ? 80 : tier >= 2 ? 9 : (_nullishCoalesce(level.extraGap, () => ( 14)));")
+    .replace("    let carried = 0;", "    let carried = 0;\n    let carriedOrb = null;")
+    .replace("          if (level.special === 'golden') {\n            carried += 1;", "          if (level.special === 'golden') {\n            carriedOrb = o;\n            carried += 1;")
+    .replace("        orbsGot += carried;\n        score += 30 * carried;\n        carried = 0;", "        orbsGot += carried;\n        score += 30 * carried;\n        carried = 0;\n        carriedOrb = null;")
+    .replace("          player.inv = 1.8;\n          const spot = randomFreeSpot(6.5, 8);", "          player.inv = 1.8;\n          if (level.special === 'golden' && carried > 0) {\n            if (carriedOrb) {\n              carriedOrb.taken = false;\n              carriedOrb.x = player.x;\n              carriedOrb.z = player.z;\n              if (carriedOrb.mesh) {\n                carriedOrb.mesh.visible = true;\n                carriedOrb.mesh.position.set(player.x, 1.15, player.z);\n              }\n              if (carriedOrb.marker) carriedOrb.marker.visible = false;\n              carriedOrb = null;\n            }\n            carried = 0;\n            setBanner('💥 被撞了！金蛋掉在原地，快去捡回来！');\n            if (bannerTimer.current) clearTimeout(bannerTimer.current);\n            bannerTimer.current = setTimeout(() => setBanner(''), 1700);\n          }\n          const spot = randomFreeSpot(6.5, 8);")
     .replace("👁️透视红球 🦘超级跳", "👁️透视红球 🦘超级跳 🔍透视金币");
 } catch (e) {}
 const st = document.createElement('style');
